@@ -7,6 +7,8 @@ const baseSchema = z.object({
     sampleFileType: requiredString(),
     modelFile: requiredString(),
     metadataFile: z.string(),
+    metadataFileDelimiter: z.string().length(1),
+    metadataFileDescriptionColumn: z.string(),
     outputReportFile: requiredString(),
   });
 

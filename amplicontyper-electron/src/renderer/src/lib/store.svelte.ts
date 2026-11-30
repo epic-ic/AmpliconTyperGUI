@@ -14,7 +14,7 @@ export const defaultRunParameters = (): RunParametersForm => ({
   outputReportFile: "",
   metadataFile: {
     filePath: "",
-    delimiter: "",
+    delimiter: "\t",
     descriptionColumn: ""
   },
   // FASTQ only

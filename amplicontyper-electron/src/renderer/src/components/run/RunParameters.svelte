@@ -3,6 +3,7 @@
   import FormField from "../forms/FormField.svelte";
   import {Label} from "$lib/shadcn/ui/label";
   import * as RadioGroup from "$lib/shadcn/ui/radio-group";
+  import * as Select from "$lib/shadcn/ui/select";
   import {ampliconTyperAPI} from "$lib/ampliconTyperAPI.svelte";
   import {appState, runParameters} from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
@@ -32,6 +33,10 @@
       label: "Metadata file",
       help: "Delimited file containing sample descriptions."
     },
+    metadataFileDelimiter: {
+      label: "Metadata file delimiter",
+      help: "Character used to delimit values in the metadata file"
+    },
     outputReportFile: {
       label: "Output report file name",
       help: "Path of output HTML file to store classification results."
@@ -41,6 +46,13 @@
       help: "Folder to which mapped BAMS will be saved."
     }
   };
+
+  const metadataDelimiters = [
+    {label: "tab", value: "\t"},
+    {label: "comma", value: ","},
+    {label: "space", value: " "},
+    {label: "semicolon", value: ";"}
+  ];
 
   function validate(): boolean {
     const result = runParametersSchema().safeParse({ ...runParameters });
@@ -164,6 +176,27 @@
               bind:value={runParameters.metadataFile.filePath}
       ></FileSelect>
     </FormField>
+    <div class="flex space-x-5 gap-5">
+      <FormField
+              label={labels.metadataFileDelimiter.label}
+              help={labels.metadataFileDelimiter.help}
+              error={errors.metadataFileDelimiter}
+              labelFor="metadata-file-delimiter-field"
+      >
+        <Select.Root disabled="{!runParameters.metadataFile.filePath}" type="single" id="metadata-file-delimiter-field" items={metadataDelimiters} bind:value={runParameters.metadataFile.delimiter}>
+          <Select.Trigger class="w-full max-w-48">
+            <Select.Value placeholder="Metadata file delimiter" />
+          </Select.Trigger>
+          <Select.Content>
+            {#each metadataDelimiters as delimiter (delimiter.value)}
+              <Select.Item value={delimiter.value} label={delimiter.label}>
+                {delimiter.label}
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+      </FormField>
+    </div>
     <FormField
       label={labels.outputReportFile.label}
       help={labels.outputReportFile.help}
