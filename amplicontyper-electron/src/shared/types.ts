@@ -23,7 +23,7 @@ export enum SampleFileType {
 
 export interface BAMRunParameters extends BaseRunParameters {
   sampleFileType: SampleFileType.BAM;
-  bamDir: string;
+  bamLoc: string;
 }
 
 export interface FASTQRunParameters extends BaseRunParameters {

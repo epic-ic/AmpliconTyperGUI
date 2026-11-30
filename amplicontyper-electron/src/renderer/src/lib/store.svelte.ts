@@ -1,14 +1,27 @@
-import type { AppState, AmpliconTyperRunParameters } from "../../../shared/types";
+import type {AmpliconTyperRunParameters, AppState} from "../../../shared/types";
+import {SampleFileType} from "../../../shared/types";
+import type {RunParametersForm} from "$lib/types";
 
 export const appState: AppState = $state({
   doneInitialValidate: false,
   doneInitialSubmit: false
 });
 
-export const defaultRunParameters = (): AmpliconTyperRunParameters => ({
-  bamDir: "",
+export const defaultRunParameters = (): RunParametersForm => ({
+  // both types
+  sampleFileType: SampleFileType.FASTQ,
   modelFile: "",
-  outputReportFile: ""
+  outputReportFile: "",
+  metadataFile: {
+    filePath: "",
+    delimiter: "",
+    descriptionColumn: ""
+  },
+  // FASTQ only
+  fastqDir: "",
+  outputBamDir: "",
+  // BAM only
+  bamLoc: ""
 });
 
-export const runParameters: AmpliconTyperRunParameters = $state(defaultRunParameters());
+export const runParameters: RunParametersForm = $state(defaultRunParameters());

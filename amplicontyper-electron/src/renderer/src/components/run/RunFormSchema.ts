@@ -1,10 +1,27 @@
 import { z, type ZodString, type ZodObject } from "zod";
+import {SampleFileType} from "../../../../shared/types";
 
 const requiredString = (): ZodString => z.string().nonempty("Required value");
 
-export const runParametersSchema = (): ZodObject =>
-  z.object({
-    bamDir: requiredString(),
+const baseSchema = z.object({
+    sampleFileType: requiredString(),
     modelFile: requiredString(),
-    outputReportFile: requiredString()
+    metadataFile: z.string(),
+    outputReportFile: requiredString(),
   });
+
+const bamSchema = baseSchema.extend({
+    sampleFileType: z.literal("BAM"),
+    bamLoc: requiredString(),
+});
+
+const fastqSchema = baseSchema.extend({
+    sampleFileType: z.literal("FASTQ"),
+    fastqDir: requiredString(),
+    outputBamDir: requiredString()
+});
+
+export const runParametersSchema = () => z.discriminatedUnion("sampleFileType", [
+    bamSchema,
+    fastqSchema
+]);
