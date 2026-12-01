@@ -10,15 +10,21 @@ const baseSchema = z.object({
     metadataFileDelimiter: z.string().length(1),
     metadataFileDescriptionColumn: z.string(),
     outputReportFile: requiredString(),
-  });
+  });//.superRefine(() => {
+    // DO THESE STEPS IN A DIFFERENT MODULE
+    // 1. read metadata file, if path is set
+    // 2. determine if file is valid delimited file (by path and delimiter)
+    // 3. if it is, make list of available columns and set in the store
+    // 4. check if currently set description column is in this list - if not, clear value
+  //});
 
 const bamSchema = baseSchema.extend({
-    sampleFileType: z.literal("BAM"),
+    sampleFileType: z.literal(SampleFileType.BAM),
     bamLoc: requiredString(),
 });
 
 const fastqSchema = baseSchema.extend({
-    sampleFileType: z.literal("FASTQ"),
+    sampleFileType: z.literal(SampleFileType.FASTQ),
     fastqDir: requiredString(),
     outputBamDir: requiredString()
 });
