@@ -17,6 +17,9 @@ const api = {
     ipcRenderer.invoke("show-open-file-dialog", options),
   showSaveFileDialog: (options: SaveFileDialogOptions) =>
     ipcRenderer.invoke("show-save-file-dialog", options),
+  readTextFile: (path: string) => {
+    return ipcRenderer.invoke("read-text-file", path);
+  },
   openRunReport: (reportFilePath: string) => ipcRenderer.invoke("open-run-report", reportFilePath),
   onChunk: (callback) => ipcRenderer.on("stream-chunk", (_event, value) => callback(value)),
   onEnd: (callback) => ipcRenderer.on("stream-end", (_event) => callback()),

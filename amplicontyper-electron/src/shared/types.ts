@@ -46,6 +46,7 @@ export interface AmpliconTyperRunOptions {
 export interface AppState {
   doneInitialSubmit: boolean;
   doneInitialValidate: boolean;
+  availableMetadataColumns: string[];
 }
 
 export interface SaveFileDialogOptions {

@@ -1,5 +1,6 @@
 import { z, type ZodString, type ZodObject } from "zod";
 import {SampleFileType} from "../../../../shared/types";
+import {validateMetadataDescriptionColumn, validateMetadataFile} from "$lib/validation";
 
 const requiredString = (): ZodString => z.string().nonempty("Required value");
 
@@ -10,20 +11,34 @@ const baseSchema = z.object({
     metadataFileDelimiter: z.string().length(1),
     metadataFileDescriptionColumn: z.string(),
     outputReportFile: requiredString(),
-  });//.superRefine(() => {
-    // DO THESE STEPS IN A DIFFERENT MODULE
-    // 1. read metadata file, if path is set
-    // 2. determine if file is valid delimited file (by path and delimiter)
-    // 3. if it is, make list of available columns and set in the store
-    // 4. check if currently set description column is in this list - if not, clear value
-  //});
+  }).superRefine(async (data, ctx) => {
+    const metadataFileResult = await validateMetadataFile(data.metadataFile, data.metadataFileDelimiter);
+    if (!metadataFileResult.success) {
+        ctx.addIssue({
+            code: "custom",
+            message: metadataFileResult.message,
+            path: ["metadataFile"]
+        });
+    } else {
+      // Don't show an error on the description column if
+      // file validation has failed as that is the main problem
+      const descriptionColumnResult = await validateMetadataDescriptionColumn(data.metadataFileDescriptionColumn);
+      if (!descriptionColumnResult.success) {
+          ctx.addIssue({
+              code: "custom",
+              message: descriptionColumnResult.message,
+              path: ["metadataFileDescriptionColumn"]
+          });
+      }
+    }
+  });
 
-const bamSchema = baseSchema.extend({
+const bamSchema = baseSchema.safeExtend({
     sampleFileType: z.literal(SampleFileType.BAM),
     bamLoc: requiredString(),
 });
 
-const fastqSchema = baseSchema.extend({
+const fastqSchema = baseSchema.safeExtend({
     sampleFileType: z.literal(SampleFileType.FASTQ),
     fastqDir: requiredString(),
     outputBamDir: requiredString()

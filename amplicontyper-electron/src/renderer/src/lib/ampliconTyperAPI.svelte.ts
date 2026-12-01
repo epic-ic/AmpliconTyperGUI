@@ -82,8 +82,12 @@ export class AmpliconTyperAPI {
     return await window.api.ampliconTyperVersions();
   }
 
-  async openRunReport(reportFilePath): Promise<void> {
+  async openRunReport(reportFilePath: string): Promise<void> {
     await window.api.openRunReport(reportFilePath);
+  }
+
+  async readTextFile(filePath: string): Promise<string> {
+    await window.api.readTextFile(filePath);
   }
 }
 

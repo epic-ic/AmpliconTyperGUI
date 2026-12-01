@@ -4,7 +4,8 @@ import type {RunParametersForm} from "$lib/types";
 
 export const appState: AppState = $state({
   doneInitialValidate: false,
-  doneInitialSubmit: false
+  doneInitialSubmit: false,
+  availableMetadataColumns: []
 });
 
 export const defaultRunParameters = (): RunParametersForm => ({

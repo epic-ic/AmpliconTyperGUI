@@ -35,7 +35,11 @@
     },
     metadataFileDelimiter: {
       label: "Metadata file delimiter",
-      help: "Character used to delimit values in the metadata file"
+      help: "Character used to delimit values in the metadata file."
+    },
+    metadataFileDescriptionColumn: {
+      label: "Description column",
+      help: "Name of the column in the metadata file which contains sample descriptions."
     },
     outputReportFile: {
       label: "Output report file name",
@@ -184,13 +188,32 @@
               labelFor="metadata-file-delimiter-field"
       >
         <Select.Root disabled="{!runParameters.metadataFile.filePath}" type="single" id="metadata-file-delimiter-field" items={metadataDelimiters} bind:value={runParameters.metadataFile.delimiter}>
-          <Select.Trigger class="w-full max-w-48">
+          <Select.Trigger class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
           </Select.Trigger>
           <Select.Content>
             {#each metadataDelimiters as delimiter (delimiter.value)}
               <Select.Item value={delimiter.value} label={delimiter.label}>
                 {delimiter.label}
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+      </FormField>
+      <FormField
+              label={labels.metadataFileDescriptionColumn.label}
+              help={labels.metadataFileDescriptionColumn.help}
+              error={errors.metadataFileDescriptionColumn}
+              labelFor="metadata-file-description-column-field"
+      >
+        <Select.Root disabled="{!runParameters.metadataFile.filePath}" type="single" id="metadata-file-description-column-field" items={appState.availableMetadataColumns} bind:value={runParameters.metadataFile.descriptionColumn}>
+          <Select.Trigger class="w-60">
+            <Select.Value placeholder="Description column" />
+          </Select.Trigger>
+          <Select.Content>
+            {#each appState.availableMetadataColumns as column (column)}
+              <Select.Item value={column} label={column}>
+                {column}
               </Select.Item>
             {/each}
           </Select.Content>
