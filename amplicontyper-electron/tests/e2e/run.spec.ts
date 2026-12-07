@@ -82,7 +82,7 @@ const expectErrorMessage = async (
   }
 };
 
-test("can see fill in run parameters form and run AmpliconTyper", async () => {
+test("can fill in run parameters form and run AmpliconTyper", async () => {
   const win = await getWindow(electronApp);
   await fillRunParameters(win);
 
@@ -105,6 +105,9 @@ test("can see fill in run parameters form and run AmpliconTyper", async () => {
   await expect(await getOpenReportButton(win)).toHaveCount(0);
   const newRunButton = await getNewRunButton(win);
   await expect(newRunButton).toHaveCount(0);
+
+  // Can no longer see parameters form control
+  await expect(await getBAMFolderButton(win)).toHaveCount(0);
 
   // See expected start run text in log
   const log = await win.getByTestId("logs");
