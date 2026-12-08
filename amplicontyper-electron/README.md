@@ -66,4 +66,4 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 Run e2e tests with `npm run test:e2e`. This script requires [xvfb](https://xorg.freedesktop.org/archive/X11R7.6/doc/man/man1/Xvfb.1.xhtml) to be installed, so you will need to run `sudo apt update && sudo apt install xvfb` if it is not already installed.
 
-Unit tests: TODO
+Run unit tests with `npm run test:unit` or with `npm run coverage` to include coverage.
