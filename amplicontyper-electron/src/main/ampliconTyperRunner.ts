@@ -37,8 +37,8 @@ export class AmpliconTyperRunner {
       const proc = spawn(this.exePath, args, { env });
 
       // Pipe both stdout and stderr to the output stream
-      proc.stdout.pipe(outputStream);
-      proc.stderr.pipe(outputStream);
+      proc.stdout.pipe(outputStream, { end: false });
+      proc.stderr.pipe(outputStream, { end: false });
 
       proc.on("close", (code) => {
         outputStream.end();
