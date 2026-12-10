@@ -15,13 +15,21 @@ export default defineConfig({
     },
     projects: [
       {
+        test: {
+          name: "main",
+          environment: "node",
+          include: ["tests/unit/main/**/**.{test,spec}.{js,ts}"],
+          clearMocks: true
+        }
+      },
+      {
         plugins: [svelte(), svelteTesting()],
         test: {
           name: "renderer",
           environment: "jsdom",
           globals: true,
           clearMocks: true,
-          include: ["tests/unit/**/**.{test,spec}.{js,ts}"],
+          include: ["tests/unit/renderer/**/**.{test,spec}.{js,ts}"],
           setupFiles: ["./vitest-setup-client.ts"],
           testTimeout: 10_000
         },
