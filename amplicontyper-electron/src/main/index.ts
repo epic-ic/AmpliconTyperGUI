@@ -1,5 +1,6 @@
 import { app, shell, BrowserWindow, ipcMain, dialog } from "electron";
 import * as path from "path";
+import fs from "node:fs/promises";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import pkg from "../../package.json" with { type: "json" };
 import icon from "../../resources/icon.png?asset";
@@ -131,6 +132,13 @@ function createWindow(): void {
     // TODO: support Windows paths
     const fileUrl = `file://${reportFilePath}`;
     await shell.openExternal(fileUrl);
+  });
+
+  /**
+   * Read a local text file and return its content to the main window
+   */
+  ipcMain.handle("read-text-file", async (_event, path: string) => {
+    return await fs.readFile(path, { encoding: "utf8" });
   });
 }
 
