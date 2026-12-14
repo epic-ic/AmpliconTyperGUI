@@ -6,7 +6,7 @@ import { AmpliconTyperRunner } from "../../../src/main/ampliconTyperRunner";
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("child_process", () => ({ spawn }));
 
-test("keeps output open for late stderr until the process closes", async () => {
+test("keeps output stream open for late stderr (i.e. even after stdout ends) until the child process closes", async () => {
   const proc = Object.assign(new EventEmitter(), {
     stdout: new PassThrough(),
     stderr: new PassThrough()
