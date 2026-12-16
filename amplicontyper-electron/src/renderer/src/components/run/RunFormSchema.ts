@@ -7,29 +7,36 @@ const requiredString = (): ZodString => z.string().nonempty("Required value");
 const baseSchema = z.object({
     sampleFileType: requiredString(),
     modelFile: requiredString(),
-    metadataFile: z.string(),
-    metadataFileDelimiter: z.string().length(1),
-    metadataFileDescriptionColumn: z.string(),
+    metadataFile: z.object({
+      filePath: z.string(),
+      delimiter: z.string().length(1),
+      descriptionColumn: z.string(),
+    }),
     outputReportFile: requiredString(),
   }).superRefine(async (data, ctx) => {
-    const metadataFileResult = await validateMetadataFile(data.metadataFile, data.metadataFileDelimiter);
+    const filePath = data.metadataFile.filePath;
+    if (filePath) {
+    const metadataFileResult = await validateMetadataFile(filePath, data.metadataFile.delimiter);
     if (!metadataFileResult.success) {
         ctx.addIssue({
             code: "custom",
             message: metadataFileResult.message,
-            path: ["metadataFile"]
+            path: ["metadataFile", "filePath"]
         });
     } else {
-      // Don't show an error on the description column if
-      // file validation has failed as that is the main problem
-      const descriptionColumnResult = await validateMetadataDescriptionColumn(data.metadataFileDescriptionColumn);
-      if (!descriptionColumnResult.success) {
-          ctx.addIssue({
-              code: "custom",
-              message: descriptionColumnResult.message,
-              path: ["metadataFileDescriptionColumn"]
-          });
-      }
+        // Don't show an error on the description column if
+        // file validation has failed as that is the main problem - but
+        // only check if there is a file path
+        const descriptionColumnResult = await validateMetadataDescriptionColumn(data.metadataFile.descriptionColumn);
+        if (!descriptionColumnResult.success) {
+            console.log("description valudation failed")
+            ctx.addIssue({
+                code: "custom",
+                message: descriptionColumnResult.message,
+                path: ["metadataFile", "descriptionColumn"]
+            });
+        }
+    }
     }
   });
 

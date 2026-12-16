@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {z} from "zod";
   import {Button} from "$lib/shadcn/ui/button";
   import FormField from "../forms/FormField.svelte";
   import {Label} from "$lib/shadcn/ui/label";
@@ -10,7 +11,9 @@
   import {runParametersSchema} from "./RunFormSchema";
   import {SampleFileType} from "../../../../shared/types";
 
-  let errors = $state<Record<string, string[]>>({});
+  type ErrorProperties = {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
+
+  let errors = $state<ErrorProperties>({});
   const labels = {
     sampleFileType: {
       label: "Sample File Type",
@@ -58,10 +61,24 @@
     {label: "semicolon", value: ";"}
   ];
 
-  function validate(): boolean {
-    const result = runParametersSchema().safeParse({ ...runParameters });
+  async function validate(): Promise<boolean> {
+    const result = await runParametersSchema().safeParseAsync({ ...runParameters });
     if (!result.success) {
-      errors = result.error.flatten().fieldErrors;
+      const errorProperties = z.treeifyError(result.error).properties;
+      if (appState.doneInitialSubmit) {
+        errors = errorProperties;
+      } else {
+        // In the special case where we're updating metadata file before initial
+        // submit we do want to see errors for the file (which explains why description
+        // column options may not appear) but not for anything else.
+        errors = {
+          metadataFile: {
+            properties: {
+              filePath: errorProperties.metadataFile?.properties?.filePath
+            }
+          }
+        };
+      }
     } else {
       errors = {};
     }
@@ -69,21 +86,25 @@
     return result.success;
   }
 
-  function onChange(): void {
+  async function onChange(metadataFileChange = false): Promise<void> {
     // validate after every change after initial failed submit, so user
-    // can see when form becomes valid;
-    if (appState.doneInitialSubmit) {
-      validate();
+    // can see when form becomes valid
+    // In the case of metadataFilePath - because this selection creates
+    // the options for description column, we want to see any errors
+    // for that immediately, and also want to trigger the validate code
+    // to generate the columns.
+    if (appState.doneInitialSubmit || metadataFileChange) {
+      await validate();
     }
   }
 
   async function onSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
-    const valid = validate();
+    appState.doneInitialSubmit = true;
+    const valid = await validate();
     if (valid) {
       await ampliconTyperAPI.runAmpliconTyper(runParameters);
     }
-    appState.doneInitialSubmit = true;
   }
 
   // We may be reloading after nav to another page - validate if initial submit has been done
@@ -99,7 +120,7 @@
       <FormField
         label={labels.sampleFileType.label}
         help={labels.sampleFileType.help}
-        error={errors.sampleFileType}
+        error={errors.sampleFileType?.errors}
         labelFor="bam-loc-field"
       >
         <RadioGroup.Root id="sample-file-type" bind:value={runParameters.sampleFileType}>
@@ -118,7 +139,7 @@
       <FormField
         label={labels.bamLoc.label}
         help={labels.bamLoc.help}
-        error={errors.bamLoc}
+        error={errors.bamLoc?.errors}
         labelFor="bam-loc-field"
       >
         <FileSelect
@@ -135,7 +156,7 @@
       <FormField
               label={labels.fastqDir.label}
               help={labels.fastqDir.help}
-              error={errors.fastqDir}
+              error={errors.fastqDir?.errors}
               labelFor="fastq-dir-field"
       >
         <FileSelect
@@ -151,7 +172,7 @@
     <FormField
       label={labels.modelFile.label}
       help={labels.modelFile.help}
-      error={errors.modelFile}
+      error={errors.modelFile?.errors}
       labelFor="model-field"
     >
       <FileSelect
@@ -167,8 +188,8 @@
     <FormField
             label={labels.metadataFile.label}
             help={labels.metadataFile.help}
-            error={errors.metadataFile}
-            labelFor="metadata-fil-field"
+            error={errors.metadataFile?.properties?.filePath?.errors}
+            labelFor="metadata-file-field"
     >
       <FileSelect
               id="metadata-file-field"
@@ -176,7 +197,7 @@
               save={false}
               selectFolder={false}
               filters={[{ name: "Metadata Files", extensions: ["tsv", "csv", "txt"] }]}
-              onchange={onChange}
+              onchange={() => onChange(true)}
               bind:value={runParameters.metadataFile.filePath}
       ></FileSelect>
     </FormField>
@@ -184,10 +205,14 @@
       <FormField
               label={labels.metadataFileDelimiter.label}
               help={labels.metadataFileDelimiter.help}
-              error={errors.metadataFileDelimiter}
+              error={errors.metadataFile?.properties?.delimiter?.errors}
               labelFor="metadata-file-delimiter-field"
       >
-        <Select.Root disabled="{!runParameters.metadataFile.filePath}" type="single" id="metadata-file-delimiter-field" items={metadataDelimiters} bind:value={runParameters.metadataFile.delimiter}>
+        <Select.Root disabled="{!runParameters.metadataFile.filePath}"
+                     type="single" id="metadata-file-delimiter-field"
+                     items={metadataDelimiters}
+                     bind:value={runParameters.metadataFile.delimiter}
+                     onValueChange={onChange}>
           <Select.Trigger class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
           </Select.Trigger>
@@ -203,10 +228,15 @@
       <FormField
               label={labels.metadataFileDescriptionColumn.label}
               help={labels.metadataFileDescriptionColumn.help}
-              error={errors.metadataFileDescriptionColumn}
+              error={errors.metadataFile?.properties?.descriptionColumn?.errors}
               labelFor="metadata-file-description-column-field"
       >
-        <Select.Root disabled="{!runParameters.metadataFile.filePath}" type="single" id="metadata-file-description-column-field" items={appState.availableMetadataColumns} bind:value={runParameters.metadataFile.descriptionColumn}>
+        <Select.Root disabled="{!appState.availableMetadataColumns.length}"
+                     type="single"
+                     id="metadata-file-description-column-field"
+                     items={appState.availableMetadataColumns}
+                     bind:value={runParameters.metadataFile.descriptionColumn}
+                     onValueChange={onChange}>
           <Select.Trigger class="w-60">
             <Select.Value placeholder="Description column" />
           </Select.Trigger>
@@ -223,7 +253,7 @@
     <FormField
       label={labels.outputReportFile.label}
       help={labels.outputReportFile.help}
-      error={errors.outputReportFile}
+      error={errors.outputReportFile?.errors}
       labelFor="output-report-file-field"
     >
       <FileSelect
@@ -240,7 +270,7 @@
       <FormField
               label={labels.outputBamDir.label}
               help={labels.outputBamDir.help}
-              error={errors.outputBamDir}
+              error={errors.outputBamDir?.errors}
               labelFor="output-bam-dir-field"
       >
         <FileSelect

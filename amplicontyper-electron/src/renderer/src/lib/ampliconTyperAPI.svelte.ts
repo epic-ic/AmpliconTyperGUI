@@ -87,7 +87,7 @@ export class AmpliconTyperAPI {
   }
 
   async readTextFile(filePath: string): Promise<string> {
-    await window.api.readTextFile(filePath);
+    return await window.api.readTextFile(filePath);
   }
 }
 

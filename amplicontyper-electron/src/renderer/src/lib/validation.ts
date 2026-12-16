@@ -1,3 +1,4 @@
+import Papa from "papaparse";
 import {appState} from "$lib/store.svelte";
 import {ampliconTyperAPI} from "$lib/ampliconTyperAPI.svelte";
 
@@ -52,6 +53,9 @@ export const validateMetadataFile = async (metadataFilePath: string, delimiter: 
 export const validateMetadataDescriptionColumn = (descriptionColumn: string): ValidationResult => {
     // Check if currently set description column is in the list of available columns in the
     // metadata file.
+    if (!descriptionColumn) {
+        return {success: false, message: "Required value"}
+    }
     if (descriptionColumn && !appState.availableMetadataColumns.includes(descriptionColumn)) {
         return {success: false, message: "Column is not present in metadata file."}
     }
