@@ -33,11 +33,14 @@
       </Tooltip.Content>
     </Tooltip.Root>
   {/if}
+  {#if labelFor}
   <Label
     data-testid={`${labelFor}-label`}
     class={["font-light", error && "text-destructive"]}
-    for={labelFor}>{label}</Label
-  >
+    for={labelFor}>{label}</Label>
+  {:else}
+    <div class={["font-light", error && "text-destructive"]}>{label}</div>
+  {/if}
   {@render children()}
   {#if error}
     <p data-testid={`${labelFor}-error`} class="text-sm font-medium text-destructive">

@@ -16,12 +16,12 @@
   let errors = $state<ErrorProperties>({});
   const labels = {
     sampleFileType: {
-      label: "Sample File Type",
+      label: "Sample file type",
       help: "Select whether your input files are in FASTQ or BAM format"
     },
     // TODO: single file location options
     bamLoc: {
-      label: "BAM Location",
+      label: "BAM location",
       help: "Folder which contains either input BAM files, or an individual BAM and corresponding BAM index files (.bai)."
     },
     fastqDir: {
@@ -103,6 +103,7 @@
     appState.doneInitialSubmit = true;
     const valid = await validate();
     if (valid) {
+      console.log(`Running with ${JSON.stringify(runParameters)}`);
       await ampliconTyperAPI.runAmpliconTyper(runParameters);
     }
   }
@@ -121,9 +122,8 @@
         label={labels.sampleFileType.label}
         help={labels.sampleFileType.help}
         error={errors.sampleFileType?.errors}
-        labelFor="bam-loc-field"
       >
-        <RadioGroup.Root id="sample-file-type" bind:value={runParameters.sampleFileType}>
+        <RadioGroup.Root id="sample-file-type-field" bind:value={runParameters.sampleFileType}>
           <div class="flex items-center gap-3">
             <RadioGroup.Item value="FASTQ" id="fastq" />
             <Label for="fastq">FASTQ</Label>
@@ -209,11 +209,11 @@
               labelFor="metadata-file-delimiter-field"
       >
         <Select.Root disabled="{!runParameters.metadataFile.filePath}"
-                     type="single" id="metadata-file-delimiter-field"
+                     type="single"
                      items={metadataDelimiters}
                      bind:value={runParameters.metadataFile.delimiter}
                      onValueChange={onChange}>
-          <Select.Trigger class="w-24">
+          <Select.Trigger id="metadata-file-delimiter-field" class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
           </Select.Trigger>
           <Select.Content>
@@ -233,11 +233,10 @@
       >
         <Select.Root disabled="{!appState.availableMetadataColumns.length}"
                      type="single"
-                     id="metadata-file-description-column-field"
                      items={appState.availableMetadataColumns}
                      bind:value={runParameters.metadataFile.descriptionColumn}
                      onValueChange={onChange}>
-          <Select.Trigger class="w-60">
+          <Select.Trigger id="metadata-file-description-column-field" class="w-60">
             <Select.Value placeholder="Description column" />
           </Select.Trigger>
           <Select.Content>
