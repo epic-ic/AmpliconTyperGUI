@@ -15,7 +15,7 @@ test.afterEach(async () => {
 
 test("can navigate to About screen and back", async () => {
   const win = await getWindow(electronApp);
-  const aboutLink = win.getByRole("link", { name: "About" });
+  const aboutLink = win.getByTestId("nav-about");
   await aboutLink.click();
 
   await expect(await win.getByText("About AmpliconTyper")).toBeVisible();
@@ -24,7 +24,7 @@ test("can navigate to About screen and back", async () => {
   const expectedVersionText = `AmpliconTyperGUI v${expectedATGVersion}`;
   await expect(await win.getByText(expectedVersionText)).toBeVisible();
 
-  const runLink = win.getByRole("link", { name: "Run" });
+  const runLink = win.getByTestId("nav-run");
   await runLink.click();
   await expect(await win.getByText(/New Run/)).toBeVisible();
 });

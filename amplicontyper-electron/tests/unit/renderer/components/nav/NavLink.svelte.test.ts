@@ -19,7 +19,7 @@ const renderNavLink = (route = "/test-route"): void => {
   });
 };
 
-const getLinkElement = (): HTMLElement => screen.getByRole("link", { name: "About" });
+const getLinkElement = (): HTMLElement => screen.getByTestId("nav-about");
 
 describe("NavLink", () => {
   test("displays text", async () => {

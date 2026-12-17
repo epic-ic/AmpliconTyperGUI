@@ -26,8 +26,8 @@ describe("Nav", () => {
   test("renders as expected", async () => {
     render(Nav);
     expect(screen.getByText("AmpliconTyper")).toBeVisible();
-    expect(screen.getByRole("link", { name: "About" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Run" })).toBeVisible();
+    expect(screen.getByTestId("nav-about")).toBeVisible();
+    expect(screen.getByTestId("nav-run")).toBeVisible();
   });
 
   test("navigates to home on load", async () => {
@@ -39,14 +39,14 @@ describe("Nav", () => {
   test("navigates to run on click run link", async () => {
     mockRouter.path = "/test";
     render(Nav);
-    await user.click(screen.getByRole("link", { name: "Run" }));
+    await user.click(screen.getByTestId("nav-run"));
     expect(mockRouter.navigate).toHaveBeenCalledTimes(2);
     expect(mockRouter.navigate.mock.calls[1]).toStrictEqual(["/"]);
   });
 
   test("navigate to about on click about link", async () => {
     render(Nav);
-    await user.click(screen.getByRole("link", { name: "About" }));
+    await user.click(screen.getByTestId("nav-about"));
     expect(mockRouter.navigate).toHaveBeenCalledTimes(2);
     expect(mockRouter.navigate.mock.calls[1]).toStrictEqual(["/about"]);
   });
