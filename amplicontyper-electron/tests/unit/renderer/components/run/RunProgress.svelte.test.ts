@@ -132,10 +132,14 @@ describe("RunProgress", () => {
 
     const { container } = render(RunProgress);
     const logEl = container.querySelector("code[data-testid='logs']");
-    const mockGetter = () => 500;
-    const scrollHeightSpy = vi.spyOn(logEl!, "scrollHeight", "get").mockImplementation(mockGetter as any);
+    const mockGetter = (): number => 500;
+    const scrollHeightSpy = vi
+      .spyOn(logEl!, "scrollHeight", "get")
+      .mockImplementation(mockGetter as any);
     let scrollTopToUpdate = 0;
-    const mockSetter = (value: number) => {scrollTopToUpdate = value;};
+    const mockSetter = (value: number): void => {
+      scrollTopToUpdate = value;
+    };
     vi.spyOn(logEl!, "scrollTop", "set").mockImplementation(mockSetter as any);
 
     api.log.push("more", "log", "content");

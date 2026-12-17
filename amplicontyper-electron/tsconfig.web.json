@@ -16,10 +16,7 @@
     "allowJs": true,
     "checkJs": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": [
-      "@testing-library/jest-dom",
-      "vitest/globals"
-    ],
+    "types": ["@testing-library/jest-dom", "vitest/globals"],
     "composite": true,
     "paths": {
       "$lib": ["./src/renderer/src/lib"],

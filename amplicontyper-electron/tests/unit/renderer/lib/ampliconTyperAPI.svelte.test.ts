@@ -16,7 +16,6 @@ describe("AmpliconTyperAPI", () => {
     openRunReport: vi.fn()
   };
 
-
   beforeEach(() => {
     (window as any).api = windowAPI;
     sut = new AmpliconTyperAPI();

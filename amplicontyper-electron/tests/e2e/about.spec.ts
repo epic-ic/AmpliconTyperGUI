@@ -1,4 +1,4 @@
-import {type ElectronApplication, expect, test} from "@playwright/test";
+import { type ElectronApplication, expect, test } from "@playwright/test";
 import { initialiseTest, getWindow, ampliconTyperGUIVersion } from "./utils";
 
 let electronApp: ElectronApplication;

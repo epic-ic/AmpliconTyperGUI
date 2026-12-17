@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach, vi } from "vitest";
 import { screen, render } from "@testing-library/svelte";
-import userEvent, {type UserEvent} from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import FileSelect from "../../../../../src/renderer/src/components/forms/FileSelect.svelte";
 
 const expectChooseFolder = async (): Promise<void> => {

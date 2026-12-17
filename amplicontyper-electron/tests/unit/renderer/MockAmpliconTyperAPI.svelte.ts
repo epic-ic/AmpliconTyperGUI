@@ -25,10 +25,12 @@ const defaultAPIMock: APIMock = {
 };
 
 type APIPropertyName = {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   [K in keyof AmpliconTyperAPI]: AmpliconTyperAPI[K] extends Function ? never : K;
 }[keyof AmpliconTyperAPI];
 
 type APIMethodName = {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   [K in keyof AmpliconTyperAPI]: AmpliconTyperAPI[K] extends Function ? K : never;
 }[keyof AmpliconTyperAPI];
 
@@ -47,7 +49,10 @@ export const mockAmpliconTyperAPI = (values: Partial<APIMock>): AmpliconTyperAPI
   const spyOnAPIProp = (propName: APIPropertyName, value: any): void => {
     vi.spyOn(ampliconTyperAPI, propName, "get").mockImplementation(() => value);
   };
-  const spyOnAPIMethod = (methodName: APIMethodName, implementation?: (...args: any[]) => any): void => {
+  const spyOnAPIMethod = (
+    methodName: APIMethodName,
+    implementation?: (...args: any[]) => any
+  ): void => {
     if (!implementation) {
       implementation = () => {};
     }

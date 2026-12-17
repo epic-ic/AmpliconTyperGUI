@@ -2,7 +2,7 @@ import { describe, expect, test, beforeEach, beforeAll, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render } from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
-import {type AmpliconTyperAPI} from "$lib/ampliconTyperAPI.svelte";
+import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
 import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
 import { screen } from "@testing-library/svelte";
 import {
