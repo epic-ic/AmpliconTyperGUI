@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/shadcn/ui/button";
+  import type { FileDialogFilters } from "../../../../shared/types";
 
   let {
     title,
@@ -9,6 +10,14 @@
     filters,
     onchange,
     value = $bindable()
+  }: {
+    title: string;
+    id: string;
+    selectFolder: boolean;
+    save: boolean;
+    filters?: FileDialogFilters;
+    onchange: () => void;
+    value: string;
   } = $props();
 
   const showDialog = async (): Promise<void> => {

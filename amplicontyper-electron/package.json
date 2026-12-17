@@ -12,7 +12,7 @@
     "lint": "eslint --cache .",
     "lint:fix": "eslint --fix .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
-    "svelte-check": "svelte-check --tsconfig ./tsconfig.json",
+    "svelte-check": "svelte-check --tsconfig ./tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run svelte-check",
     "start": "./scripts/set-dev-env.sh electron-vite preview",
     "dev": "./scripts/set-dev-env.sh electron-vite dev -- --disable-gpu",

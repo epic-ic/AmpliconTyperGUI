@@ -18,12 +18,12 @@ describe("App", () => {
     expect(screen.getByText("AmpliconTyper")).toBeInTheDocument();
     expectRunPage();
 
-    await userEvent.click(screen.getByTestId("nav-about"));
+    await userEvent.click(screen.getByRole("link", { name: "About" }));
     await waitFor(() => {
       expect(screen.getByText("About AmpliconTyper")).toBeVisible();
     });
 
-    await userEvent.click(screen.getByTestId("nav-run"));
+    await userEvent.click(screen.getByRole("link", { name: "Run" }));
     await waitFor(() => {
       expectRunPage();
     });
