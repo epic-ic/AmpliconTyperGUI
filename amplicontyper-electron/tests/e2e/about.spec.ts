@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import {type ElectronApplication, expect, test} from "@playwright/test";
 import { initialiseTest, getWindow, ampliconTyperGUIVersion } from "./utils";
 
-let electronApp;
+let electronApp: ElectronApplication;
 
 test.beforeEach(async () => {
   electronApp = await initialiseTest();

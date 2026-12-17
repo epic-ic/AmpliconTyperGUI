@@ -1,10 +1,10 @@
-import { test, expect, Locator, Page } from "@playwright/test";
+import {test, expect, Locator, Page, type ElectronApplication} from "@playwright/test";
 import { initialiseTest, getWindow } from "./utils";
-let electronApp;
+let electronApp: ElectronApplication;
 
 const initialiseFileDialogHandlers = async (): Promise<void> => {
   await electronApp.evaluate(({ app, ipcMain }) => {
-    const join = (...args): string => {
+    const join = (...args: any[]): string => {
       return args.join("/");
     };
     const currentDir = app.getAppPath();
@@ -25,6 +25,7 @@ const initialiseFileDialogHandlers = async (): Promise<void> => {
       if (options.title === "Output report file name") {
         return join(repoRoot, "test_output", "test.html");
       }
+      throw new Error("unknown title");
     });
   });
 };

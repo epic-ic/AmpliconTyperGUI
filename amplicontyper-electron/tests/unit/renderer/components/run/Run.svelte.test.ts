@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { screen, render } from "@testing-library/svelte";
-import { mockAmpliconTyperAPI } from "../../../MockAmpliconTyperAPI.svelte";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
 
 describe("Run", () => {
   test("renders as expected when AmpliconTyper has not started running", async () => {
-    await mockAmpliconTyperAPI({ running: false });
+    mockAmpliconTyperAPI({ running: false });
     render(RunRelatedComponentInTestContext, {
       props: {
         componentName: "Run"
@@ -16,7 +16,7 @@ describe("Run", () => {
   });
 
   test("render as expected when AmpliconTyper has started running", async () => {
-    await mockAmpliconTyperAPI({
+    mockAmpliconTyperAPI({
       running: true,
       log: ["log entry 1", "log entry 2"]
     });

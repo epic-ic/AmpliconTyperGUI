@@ -10,7 +10,7 @@ export const launchApp = async (): Promise<ElectronApplication> => {
     args: ["out/main/index.js", "--no-sandbox", "--disable-gpu"],
     env: {
       ...process.env
-    }
+    } as Record<string, string>
   });
   return app;
 };

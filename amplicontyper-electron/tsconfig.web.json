@@ -5,15 +5,21 @@
     "src/renderer/src/**/*.svelte",
     "src/renderer/*.d.ts",
     "src/preload/*.d.ts",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "tests/unit/renderer/**/*"
   ],
   "compilerOptions": {
     "verbatimModuleSyntax": true,
     "useDefineForClassFields": true,
     "strict": true,
+    "noImplicitAny": true,
     "allowJs": true,
     "checkJs": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": [
+      "@testing-library/jest-dom",
+      "vitest/globals"
+    ],
     "composite": true,
     "paths": {
       "$lib": ["./src/renderer/src/lib"],

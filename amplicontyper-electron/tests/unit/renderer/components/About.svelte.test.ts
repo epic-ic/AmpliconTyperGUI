@@ -5,8 +5,8 @@ import About from "../../../../src/renderer/src/components/About.svelte";
 describe("About", () => {
   test("renders as expected", async () => {
     window.api = {
-      ampliconTyperVersions: () => ({ ampliconTyperGUI: "0.1.0-test" })
-    };
+      ampliconTyperVersions: async () => ({ ampliconTyperGUI: "0.1.0-test" })
+    } as any;
     render(About);
     expect(screen.getByText("About AmpliconTyper")).toBeVisible();
     await waitFor(() => {

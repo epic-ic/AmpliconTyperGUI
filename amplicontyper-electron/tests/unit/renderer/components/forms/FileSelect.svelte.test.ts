@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach, vi } from "vitest";
 import { screen, render } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event";
+import userEvent, {type UserEvent} from "@testing-library/user-event";
 import FileSelect from "../../../../../src/renderer/src/components/forms/FileSelect.svelte";
 
 const expectChooseFolder = async (): Promise<void> => {
@@ -14,7 +14,7 @@ const expectChooseFile = async (): Promise<void> => {
 const mockOnChange = vi.fn();
 
 describe("FileSelect", () => {
-  let user;
+  let user: UserEvent;
   beforeEach(() => {
     user = userEvent.setup();
   });
@@ -27,7 +27,7 @@ describe("FileSelect", () => {
         filters: [],
         value: "/default"
       }
-    });
+    } as any);
     await expectChooseFolder();
     expect(screen.getByText("/default")).toBeVisible();
   });
@@ -40,7 +40,7 @@ describe("FileSelect", () => {
         filters: [],
         value: "/default/report.html"
       }
-    });
+    } as any);
     await expectChooseFile();
     expect(screen.getByText("/default/report.html")).toBeVisible();
   });
@@ -49,9 +49,10 @@ describe("FileSelect", () => {
     const mockShowOpenFileDialog = vi.fn().mockImplementation(() => "/selected/report.html");
     window.api = {
       showOpenFileDialog: mockShowOpenFileDialog
-    };
+    } as any;
     render(FileSelect, {
       props: {
+        id: "test",
         title: "Test Title",
         selectFolder: false,
         save: false,
@@ -78,9 +79,10 @@ describe("FileSelect", () => {
     const mockShowSaveFileDialog = vi.fn().mockImplementation(() => "/selected/newReport.html");
     window.api = {
       showSaveFileDialog: mockShowSaveFileDialog
-    };
+    } as any;
     render(FileSelect, {
       props: {
+        id: "test",
         title: "Test Title",
         selectFolder: false,
         save: true,
@@ -106,9 +108,10 @@ describe("FileSelect", () => {
     const mockShowOpenFileDialog = vi.fn().mockImplementation(() => null);
     window.api = {
       showOpenFileDialog: mockShowOpenFileDialog
-    };
+    } as any;
     render(FileSelect, {
       props: {
+        id: "test",
         title: "Test Title",
         selectFolder: false,
         save: false,

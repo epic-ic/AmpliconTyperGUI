@@ -3,7 +3,7 @@ import { screen, within, render } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import RunProgress from "../../../../../src/renderer/src/components/run/RunProgress.svelte";
 import { runParameters } from "$lib/store.svelte";
-import { mockAmpliconTyperAPI } from "../../../MockAmpliconTyperAPI.svelte";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
 
 describe("RunProgress", () => {
   const user = userEvent.setup();
@@ -19,7 +19,7 @@ describe("RunProgress", () => {
   });
 
   test("renders as expected when running", async () => {
-    await mockAmpliconTyperAPI({
+    mockAmpliconTyperAPI({
       log: ["log entry 1 ", "log entry 2"],
       running: true
     });
@@ -50,7 +50,7 @@ describe("RunProgress", () => {
   });
 
   test("overridden log message is hidden", async () => {
-    await mockAmpliconTyperAPI({
+    mockAmpliconTyperAPI({
       log: ["log entry 1 ", "log entry 2 v1 ", "\rlog entry 2 v2 ", "log entry 3"],
       running: true
     });
@@ -59,7 +59,7 @@ describe("RunProgress", () => {
   });
 
   test("see Check and Open Report and New Run buttons when running is complete with no error", async () => {
-    await mockAmpliconTyperAPI({
+    mockAmpliconTyperAPI({
       log: ["log entry 1 ", "log entry 2"],
       running: false,
       success: true
@@ -76,7 +76,7 @@ describe("RunProgress", () => {
   });
 
   test("Open report button calls expected method on piranha API", async () => {
-    const mockAPI = await mockAmpliconTyperAPI({
+    const mockAPI = mockAmpliconTyperAPI({
       running: false,
       success: true
     });
@@ -88,7 +88,7 @@ describe("RunProgress", () => {
   });
 
   test("see x and error message when running is complete with error", async () => {
-    await mockAmpliconTyperAPI({
+    mockAmpliconTyperAPI({
       log: ["log entry 1 ", "log entry 2"],
       running: false,
       success: false,
@@ -108,7 +108,7 @@ describe("RunProgress", () => {
   });
 
   test("new run clears log", async () => {
-    const api = await mockAmpliconTyperAPI({
+    const api = mockAmpliconTyperAPI({
       success: true,
       log: ["log entry 1 ", "log entry 2"],
       running: false
@@ -124,7 +124,7 @@ describe("RunProgress", () => {
     // Use fake timers only in this test where we need them, as otherwise they cause userEvent to hang
     vi.useFakeTimers();
 
-    const api = await mockAmpliconTyperAPI({
+    const api = mockAmpliconTyperAPI({
       success: true,
       log: ["log entry 1 ", "log entry 2"],
       running: false
@@ -132,9 +132,11 @@ describe("RunProgress", () => {
 
     const { container } = render(RunProgress);
     const logEl = container.querySelector("code[data-testid='logs']");
-    const scrollHeightSpy = vi.spyOn(logEl, "scrollHeight", "get").mockImplementation(() => 500);
+    const mockGetter = () => 500;
+    const scrollHeightSpy = vi.spyOn(logEl!, "scrollHeight", "get").mockImplementation(mockGetter as any);
     let scrollTopToUpdate = 0;
-    vi.spyOn(logEl, "scrollTop", "set").mockImplementation((value) => (scrollTopToUpdate = value));
+    const mockSetter = (value: number) => {scrollTopToUpdate = value;};
+    vi.spyOn(logEl!, "scrollTop", "set").mockImplementation(mockSetter as any);
 
     api.log.push("more", "log", "content");
 

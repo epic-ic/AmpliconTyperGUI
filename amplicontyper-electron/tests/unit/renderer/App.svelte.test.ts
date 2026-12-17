@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, beforeEach } from "vitest";
 import App from "../../../src/renderer/src/App.svelte";
-import { mockAmpliconTyperAPI } from "../MockAmpliconTyperAPI.svelte";
+import { mockAmpliconTyperAPI } from "./MockAmpliconTyperAPI.svelte.js";
 
 describe("App", () => {
   const expectRunPage = async (): Promise<void> => {
