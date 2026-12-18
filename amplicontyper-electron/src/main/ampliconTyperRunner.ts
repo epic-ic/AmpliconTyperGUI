@@ -18,6 +18,9 @@ export class AmpliconTyperRunner {
   ): Promise<void> {
     const { parameters } = options;
     const args = [
+      // stop AmpliconTyper from attempting to use conda to check for updates - this will fail for our
+      // pyinstaller-built installation which is not running in a conda env
+      "--skip_update_check",
       "-b",
       parameters.bamDir,
       "-m",

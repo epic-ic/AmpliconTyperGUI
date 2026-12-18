@@ -115,6 +115,9 @@ test("can fill in run parameters form and run AmpliconTyper", async () => {
   await expect(log).toHaveText(/Done/, { timeout: 30_000 });
   await expect(log).toHaveText(/AmpliconTyper Run Finished/, { timeout: 30_000 });
 
+  // Check that AmpliconTyper is no longer trying to do anything with conda!
+  await expect(log).not.toHaveText(/conda/);
+
   await expect(await getOpenReportButton(win)).toBeEnabled();
   await expect(await getNewRunButton(win)).toBeEnabled();
   await expect(await win.getByTestId("run-progress-check")).toBeVisible();
