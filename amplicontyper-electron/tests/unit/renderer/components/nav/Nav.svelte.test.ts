@@ -26,8 +26,8 @@ describe("Nav", () => {
   test("renders as expected", async () => {
     render(Nav);
     expect(screen.getByText("AmpliconTyper")).toBeVisible();
-    expect(screen.getByTestId("nav-about")).toBeVisible();
-    expect(screen.getByTestId("nav-run")).toBeVisible();
+    expect(screen.getByTestId("nav-about")).toHaveTextContent("About");
+    expect(screen.getByTestId("nav-run")).toHaveTextContent("Run");
   });
 
   test("navigates to home on load", async () => {

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { render } from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
-import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 import { screen } from "@testing-library/svelte";
 import {
   defaultRunParameters,

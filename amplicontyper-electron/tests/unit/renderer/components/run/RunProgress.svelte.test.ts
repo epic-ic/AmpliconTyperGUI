@@ -3,7 +3,7 @@ import { screen, within, render } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import RunProgress from "../../../../../src/renderer/src/components/run/RunProgress.svelte";
 import { runParameters } from "$lib/store.svelte";
-import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 
 describe("RunProgress", () => {
   const user = userEvent.setup();

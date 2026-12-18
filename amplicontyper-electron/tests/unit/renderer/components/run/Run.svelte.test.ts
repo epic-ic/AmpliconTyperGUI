@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { screen, render } from "@testing-library/svelte";
-import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte.js";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 
 describe("Run", () => {
   test("renders as expected when AmpliconTyper has not started running", async () => {
