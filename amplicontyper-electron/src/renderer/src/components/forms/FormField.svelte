@@ -15,10 +15,10 @@
   }: {
     label: string;
     help: string;
-    for: string;
+    labelFor?: string;
     error?: string[];
     children: Snippet;
-    className: string;
+    class?: string;
   } = $props();
 </script>
 

@@ -2,11 +2,12 @@ import { contextBridge, ipcRenderer } from "electron";
 import {
   OpenFileDialogOptions,
   SaveFileDialogOptions,
-  AmpliconTyperRunOptions
+  AmpliconTyperRunOptions,
+  AmpliconTyperWindowAPI
 } from "../shared/types";
 
 // Custom API for renderer
-const api = {
+const api: AmpliconTyperWindowAPI = {
   ampliconTyperVersions: () => {
     return ipcRenderer.invoke("amplicontyper-versions");
   },

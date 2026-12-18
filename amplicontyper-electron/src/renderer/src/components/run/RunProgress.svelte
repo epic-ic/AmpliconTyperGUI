@@ -7,7 +7,7 @@
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
   import { runParameters } from "$lib/store.svelte";
 
-  let logEl;
+  let logEl: HTMLElement;
   const ansi = new ansi_up.AnsiUp();
 
   const borderColour = $derived(

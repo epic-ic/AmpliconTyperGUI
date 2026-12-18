@@ -49,15 +49,29 @@ export interface AppState {
   availableMetadataColumns: string[];
 }
 
+export type FileDialogFilters = {
+  name: string;
+  extensions: string[];
+}[];
+
 export interface SaveFileDialogOptions {
   title: string;
   defaultPath: string;
-  filters?: {
-    name: string;
-    extensions: string[];
-  }[];
+  filters?: FileDialogFilters;
 }
 
 export interface OpenFileDialogOptions extends SaveFileDialogOptions {
   selectFolder: boolean;
+}
+
+export interface AmpliconTyperWindowAPI {
+  ampliconTyperVersions: () => Promise<AmpliconTyperVersions>;
+  runAmpliconTyper: (options: AmpliconTyperRunOptions) => Promise<void>;
+  showOpenFileDialog: (options: OpenFileDialogOptions) => Promise<string | null>;
+  showSaveFileDialog: (option: SaveFileDialogOptions) => Promise<string | null>;
+  openRunReport: (reportFilePath: string) => Promise<void>;
+  onChunk: (callback: (chunk: ArrayBuffer) => void) => void;
+  onEnd: (callback: () => void) => void;
+  onSuccess: (callback: () => void) => void;
+  onError: (callback: (message: string, detail: string) => void) => void;
 }

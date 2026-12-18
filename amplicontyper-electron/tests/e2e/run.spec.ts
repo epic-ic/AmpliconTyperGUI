@@ -1,10 +1,10 @@
-import { test, expect, Locator, Page } from "@playwright/test";
+import { test, expect, Locator, Page, type ElectronApplication } from "@playwright/test";
 import { initialiseTest, getWindow } from "./utils";
-let electronApp;
+let electronApp: ElectronApplication;
 
 const initialiseFileDialogHandlers = async (): Promise<void> => {
   await electronApp.evaluate(({ app, ipcMain }) => {
-    const join = (...args): string => {
+    const join = (...args: any[]): string => {
       return args.join("/");
     };
     const currentDir = app.getAppPath();
@@ -25,6 +25,7 @@ const initialiseFileDialogHandlers = async (): Promise<void> => {
       if (options.title === "Output report file name") {
         return join(repoRoot, "test_output", "test.html");
       }
+      throw new Error("unknown title");
     });
   });
 };
@@ -82,7 +83,7 @@ const expectErrorMessage = async (
   }
 };
 
-test("can see fill in run parameters form and run AmpliconTyper", async () => {
+test("can fill in run parameters form and run AmpliconTyper", async () => {
   const win = await getWindow(electronApp);
   await fillRunParameters(win);
 
@@ -106,11 +107,17 @@ test("can see fill in run parameters form and run AmpliconTyper", async () => {
   const newRunButton = await getNewRunButton(win);
   await expect(newRunButton).toHaveCount(0);
 
+  // Can no longer see parameters form control
+  await expect(await getBAMFolderButton(win)).toHaveCount(0);
+
   // See expected start run text in log
   const log = await win.getByTestId("logs");
   await expect(log).toHaveText(/Processing data/, { timeout: 15_000 });
   await expect(log).toHaveText(/Done/, { timeout: 30_000 });
   await expect(log).toHaveText(/AmpliconTyper Run Finished/, { timeout: 30_000 });
+
+  // Check that AmpliconTyper is no longer trying to do anything with conda!
+  await expect(log).not.toHaveText(/conda/);
 
   await expect(await getOpenReportButton(win)).toBeEnabled();
   await expect(await getNewRunButton(win)).toBeEnabled();

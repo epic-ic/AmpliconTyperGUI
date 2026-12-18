@@ -13,7 +13,8 @@
 
   type ErrorProperties = {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
 
-  let errors = $state<ErrorProperties>({});
+  let errors = $state<ErrorProperties | undefined>({});
+
   const labels = {
     sampleFileType: {
       label: "Sample file type",
@@ -98,7 +99,7 @@
     }
   }
 
-  async function onSubmit(e: SubmitEvent): Promise<void> {
+  async function onSubmit(e: Event): Promise<void> {
     e.preventDefault();
     appState.doneInitialSubmit = true;
     const valid = await validate();

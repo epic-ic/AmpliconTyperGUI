@@ -46,7 +46,7 @@ export class AmpliconTyperAPI {
     return this.#running;
   }
 
-  get error(): AmpliconTyperError {
+  get error(): AmpliconTyperError | null {
     return this.#error;
   }
 

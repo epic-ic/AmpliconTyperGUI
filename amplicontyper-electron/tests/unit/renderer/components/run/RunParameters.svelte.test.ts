@@ -2,26 +2,33 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from "vitest";
 import userEvent from "@testing-library/user-event";
 import {render, screen, waitFor} from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
-import {mockAmpliconTyperAPI} from "../../../MockAmpliconTyperAPI.svelte";
-import {appState, defaultRunParameters, runParameters} from "../../../../../src/renderer/src/lib/store.svelte";
 import {SampleFileType} from "../../../../../src/shared/types";
+import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
+import { screen } from "@testing-library/svelte";
+import {
+  defaultRunParameters,
+  runParameters,
+  appState
+} from "../../../../../src/renderer/src/lib/store.svelte";
+
 
 describe("RunParameters", () => {
   const user = userEvent.setup();
 
-  let mockAPI;
+  let mockAPI: AmpliconTyperAPI;
 
   const initialiseParameters = (): void => {
     // reset runParameters in store
     const defaultValues = defaultRunParameters();
 
-    Object.keys(defaultValues).forEach((key) => {
-      runParameters[key] = defaultValues[key];
+    Object.entries(defaultValues).forEach(([key, value]) => {
+      (runParameters as any)[key] = value;
     });
   };
 
   beforeAll(async () => {
-    mockAPI = await mockAmpliconTyperAPI({});
+    mockAPI = mockAmpliconTyperAPI({});
   });
 
   beforeEach(() => {
@@ -57,7 +64,7 @@ describe("RunParameters", () => {
     window.api = {
       showOpenFileDialog: mockShowOpenFileDialog,
       showSaveFileDialog: mockShowSaveFileDialog
-    };
+    } as any;
   });
 
   const getBAMSampleTypeRadio = () => screen.getByRole("radio", {name: "BAM"});

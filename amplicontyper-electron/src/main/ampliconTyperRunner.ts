@@ -20,6 +20,9 @@ export class AmpliconTyperRunner {
 
     // common args
     const args = [
+      // stop AmpliconTyper from attempting to use conda to check for updates - this will fail for our
+      // pyinstaller-built installation which is not running in a conda env
+      "--skip_update_check",
       "-m",
       parameters.modelFile,
       "-o",
@@ -64,8 +67,8 @@ export class AmpliconTyperRunner {
       const proc = spawn(this.exePath, args, { env });
 
       // Pipe both stdout and stderr to the output stream
-      proc.stdout.pipe(outputStream);
-      proc.stderr.pipe(outputStream);
+      proc.stdout.pipe(outputStream, { end: false });
+      proc.stderr.pipe(outputStream, { end: false });
 
       proc.on("close", (code) => {
         outputStream.end();

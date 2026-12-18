@@ -6,7 +6,7 @@
     router.navigate(route);
   };
 
-  const isCurrentRoute = (route): boolean => route == router.path;
+  const isCurrentRoute = (route: string): boolean => route == router.path;
 </script>
 
 <NavigationMenu.Item>
