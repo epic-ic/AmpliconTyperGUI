@@ -15,7 +15,7 @@ describe("FormField", () => {
     render(TestFormField, {
       props: {
         error: ["a test error"]
-      }
+      } as any
     });
     const input = screen.getByLabelText("Test Label");
     expect(input).toHaveAttribute("id", "test-input");
@@ -24,7 +24,7 @@ describe("FormField", () => {
 
   test("renders with class", () => {
     const { container } = render(TestFormField, {
-      props: { class: "test-class" }
+      props: { class: "test-class" } as any
     });
     const divElement = container.querySelector("div");
     expect(divElement).toHaveClass("test-class");
@@ -32,7 +32,7 @@ describe("FormField", () => {
 
   test("renders help", async () => {
     const { container } = render(TestFormField, {
-      props: { help: "test help" }
+      props: { help: "test help" } as any
     });
     expect(screen.queryByRole("button")).not.toBeNull();
     expect(container.querySelector("svg")).toBeVisible();

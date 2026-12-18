@@ -2,7 +2,8 @@ import { describe, expect, test, beforeEach, beforeAll, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { render } from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
-import { mockAmpliconTyperAPI } from "../../../MockAmpliconTyperAPI.svelte";
+import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
+import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 import { screen } from "@testing-library/svelte";
 import {
   defaultRunParameters,
@@ -13,19 +14,19 @@ import {
 describe("RunParameters", () => {
   const user = userEvent.setup();
 
-  let mockAPI;
+  let mockAPI: AmpliconTyperAPI;
 
   const initialiseParameters = (): void => {
     // reset runParameters in store
     const defaultValues = defaultRunParameters();
 
-    Object.keys(defaultValues).forEach((key) => {
-      runParameters[key] = defaultValues[key];
+    Object.entries(defaultValues).forEach(([key, value]) => {
+      (runParameters as any)[key] = value;
     });
   };
 
   beforeAll(async () => {
-    mockAPI = await mockAmpliconTyperAPI({});
+    mockAPI = mockAmpliconTyperAPI({});
   });
 
   beforeEach(() => {
@@ -46,12 +47,13 @@ describe("RunParameters", () => {
       if (options.title == "Output report file name") {
         return "/test/output.html";
       }
+      throw new Error("unexpected title");
     });
 
     window.api = {
       showOpenFileDialog: mockShowOpenFileDialog,
       showSaveFileDialog: mockShowSaveFileDialog
-    };
+    } as any;
   });
 
   test("renders as expected", async () => {

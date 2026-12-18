@@ -46,7 +46,7 @@ export class AmpliconTyperAPI {
     return this.#running;
   }
 
-  get error(): AmpliconTyperError {
+  get error(): AmpliconTyperError | null {
     return this.#error;
   }
 
@@ -82,7 +82,7 @@ export class AmpliconTyperAPI {
     return await window.api.ampliconTyperVersions();
   }
 
-  async openRunReport(reportFilePath): Promise<void> {
+  async openRunReport(reportFilePath: string): Promise<void> {
     await window.api.openRunReport(reportFilePath);
   }
 }

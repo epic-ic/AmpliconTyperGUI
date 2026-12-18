@@ -6,7 +6,7 @@
   import FileSelect from "../forms/FileSelect.svelte";
   import { runParametersSchema } from "./RunFormSchema";
 
-  let errors = $state<Record<string, string[]>>({});
+  let errors = $state<Record<string, string[] | undefined>>({});
   const labels = {
     bamDir: {
       label: "BAM folder",
@@ -41,7 +41,7 @@
     }
   }
 
-  async function onSubmit(e: SubmitEvent): Promise<void> {
+  async function onSubmit(e: Event): Promise<void> {
     e.preventDefault();
     const valid = validate();
     if (valid) {
