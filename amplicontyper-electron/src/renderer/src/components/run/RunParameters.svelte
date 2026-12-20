@@ -1,17 +1,18 @@
 <script lang="ts">
-  import {z} from "zod";
-  import {Button} from "$lib/shadcn/ui/button";
+  import { z } from "zod";
+  import { Button } from "$lib/shadcn/ui/button";
   import FormField from "../forms/FormField.svelte";
-  import {Label} from "$lib/shadcn/ui/label";
+  import { Label } from "$lib/shadcn/ui/label";
   import * as RadioGroup from "$lib/shadcn/ui/radio-group";
   import * as Select from "$lib/shadcn/ui/select";
-  import {ampliconTyperAPI} from "$lib/ampliconTyperAPI.svelte";
-  import {appState, runParameters} from "$lib/store.svelte";
+  import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
+  import { appState, runParameters } from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
-  import {runParametersSchema} from "./RunFormSchema";
-  import {SampleFileType} from "../../../../shared/types";
+  import { runParametersSchema } from "./RunFormSchema";
+  import { SampleFileType } from "../../../../shared/types";
 
-  type ErrorProperties = {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
+  type ErrorProperties =
+    {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
 
   let errors = $state<ErrorProperties | undefined>({});
 
@@ -56,10 +57,10 @@
   };
 
   const metadataDelimiters = [
-    {label: "tab", value: "\t"},
-    {label: "comma", value: ","},
-    {label: "space", value: " "},
-    {label: "semicolon", value: ";"}
+    { label: "tab", value: "\t" },
+    { label: "comma", value: "," },
+    { label: "space", value: " " },
+    { label: "semicolon", value: ";" }
   ];
 
   async function validate(): Promise<boolean> {
@@ -104,7 +105,6 @@
     appState.doneInitialSubmit = true;
     const valid = await validate();
     if (valid) {
-      console.log(`Running with ${JSON.stringify(runParameters)}`);
       await ampliconTyperAPI.runAmpliconTyper(runParameters);
     }
   }
@@ -155,18 +155,18 @@
     {/if}
     {#if runParameters.sampleFileType == SampleFileType.FASTQ}
       <FormField
-              label={labels.fastqDir.label}
-              help={labels.fastqDir.help}
-              error={errors.fastqDir?.errors}
-              labelFor="fastq-dir-field"
+        label={labels.fastqDir.label}
+        help={labels.fastqDir.help}
+        error={errors.fastqDir?.errors}
+        labelFor="fastq-dir-field"
       >
         <FileSelect
-                id="fastq-dir-field"
-                title={labels.fastqDir.label}
-                save={false}
-                selectFolder={true}
-                onchange={onChange}
-                bind:value={runParameters.fastqDir}
+          id="fastq-dir-field"
+          title={labels.fastqDir.label}
+          save={false}
+          selectFolder={true}
+          onchange={onChange}
+          bind:value={runParameters.fastqDir}
         ></FileSelect>
       </FormField>
     {/if}
@@ -187,33 +187,35 @@
       ></FileSelect>
     </FormField>
     <FormField
-            label={labels.metadataFile.label}
-            help={labels.metadataFile.help}
-            error={errors.metadataFile?.properties?.filePath?.errors}
-            labelFor="metadata-file-field"
+      label={labels.metadataFile.label}
+      help={labels.metadataFile.help}
+      error={errors.metadataFile?.properties?.filePath?.errors}
+      labelFor="metadata-file-field"
     >
       <FileSelect
-              id="metadata-file-field"
-              title={labels.metadataFile.label}
-              save={false}
-              selectFolder={false}
-              filters={[{ name: "Metadata Files", extensions: ["tsv", "csv", "txt"] }]}
-              onchange={() => onChange(true)}
-              bind:value={runParameters.metadataFile.filePath}
+        id="metadata-file-field"
+        title={labels.metadataFile.label}
+        save={false}
+        selectFolder={false}
+        filters={[{ name: "Metadata Files", extensions: ["tsv", "csv", "txt"] }]}
+        onchange={() => onChange(true)}
+        bind:value={runParameters.metadataFile.filePath}
       ></FileSelect>
     </FormField>
     <div class="flex space-x-5 gap-5">
       <FormField
-              label={labels.metadataFileDelimiter.label}
-              help={labels.metadataFileDelimiter.help}
-              error={errors.metadataFile?.properties?.delimiter?.errors}
-              labelFor="metadata-file-delimiter-field"
+        label={labels.metadataFileDelimiter.label}
+        help={labels.metadataFileDelimiter.help}
+        error={errors.metadataFile?.properties?.delimiter?.errors}
+        labelFor="metadata-file-delimiter-field"
       >
-        <Select.Root disabled="{!runParameters.metadataFile.filePath}"
-                     type="single"
-                     items={metadataDelimiters}
-                     bind:value={runParameters.metadataFile.delimiter}
-                     onValueChange={onChange}>
+        <Select.Root
+          disabled={!runParameters.metadataFile.filePath}
+          type="single"
+          items={metadataDelimiters}
+          bind:value={runParameters.metadataFile.delimiter}
+          onValueChange={onChange}
+        >
           <Select.Trigger id="metadata-file-delimiter-field" class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
           </Select.Trigger>
@@ -227,16 +229,18 @@
         </Select.Root>
       </FormField>
       <FormField
-              label={labels.metadataFileDescriptionColumn.label}
-              help={labels.metadataFileDescriptionColumn.help}
-              error={errors.metadataFile?.properties?.descriptionColumn?.errors}
-              labelFor="metadata-file-description-column-field"
+        label={labels.metadataFileDescriptionColumn.label}
+        help={labels.metadataFileDescriptionColumn.help}
+        error={errors.metadataFile?.properties?.descriptionColumn?.errors}
+        labelFor="metadata-file-description-column-field"
       >
-        <Select.Root disabled="{!appState.availableMetadataColumns.length}"
-                     type="single"
-                     items={appState.availableMetadataColumns}
-                     bind:value={runParameters.metadataFile.descriptionColumn}
-                     onValueChange={onChange}>
+        <Select.Root
+          disabled={!appState.availableMetadataColumns.length}
+          type="single"
+          items={appState.availableMetadataColumns}
+          bind:value={runParameters.metadataFile.descriptionColumn}
+          onValueChange={onChange}
+        >
           <Select.Trigger id="metadata-file-description-column-field" class="w-60">
             <Select.Value placeholder="Description column" />
           </Select.Trigger>
@@ -268,18 +272,18 @@
     </FormField>
     {#if runParameters.sampleFileType == SampleFileType.FASTQ}
       <FormField
-              label={labels.outputBamDir.label}
-              help={labels.outputBamDir.help}
-              error={errors.outputBamDir?.errors}
-              labelFor="output-bam-dir-field"
+        label={labels.outputBamDir.label}
+        help={labels.outputBamDir.help}
+        error={errors.outputBamDir?.errors}
+        labelFor="output-bam-dir-field"
       >
         <FileSelect
-                id="output-bam-dir-field"
-                title={labels.outputBamDir.label}
-                save={false}
-                selectFolder={true}
-                onchange={onChange}
-                bind:value={runParameters.outputBamDir}
+          id="output-bam-dir-field"
+          title={labels.outputBamDir.label}
+          save={false}
+          selectFolder={true}
+          onchange={onChange}
+          bind:value={runParameters.outputBamDir}
         ></FileSelect>
       </FormField>
     {/if}

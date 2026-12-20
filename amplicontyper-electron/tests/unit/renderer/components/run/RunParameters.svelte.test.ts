@@ -1,8 +1,8 @@
-import {beforeAll, beforeEach, describe, expect, test, vi} from "vitest";
+import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import {render, screen, waitFor, within} from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
-import {SampleFileType} from "../../../../../src/shared/types";
+import { SampleFileType } from "../../../../../src/shared/types";
 import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
 import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 import {
@@ -10,7 +10,6 @@ import {
   runParameters,
   appState
 } from "../../../../../src/renderer/src/lib/store.svelte";
-
 
 describe("RunParameters", () => {
   const user = userEvent.setup();
@@ -32,6 +31,8 @@ describe("RunParameters", () => {
 
   beforeEach(() => {
     appState.doneInitialSubmit = false;
+    appState.doneInitialValidate = false;
+    appState.availableMetadataColumns = [];
     initialiseParameters();
 
     const mockShowOpenFileDialog = vi.fn().mockImplementation((options) => {
@@ -67,14 +68,14 @@ describe("RunParameters", () => {
   });
 
   const renderSut = () => {
-    const {container} = render(RunRelatedComponentInTestContext, {
+    const { container } = render(RunRelatedComponentInTestContext, {
       props: { componentName: "RunParameters" }
     });
     return container;
   };
 
-  const getBAMSampleTypeRadio = () => screen.getByRole("radio", {name: "BAM"});
-  const getFASTQSampleTypeRadio = () => screen.getByRole("radio", {name: "FASTQ"});
+  const getBAMSampleTypeRadio = () => screen.getByRole("radio", { name: "BAM" });
+  const getFASTQSampleTypeRadio = () => screen.getByRole("radio", { name: "FASTQ" });
   const getFASTQFolderInput = () => screen.getByLabelText("FASTQ folder");
   const getBAMLocationInput = () => screen.getByLabelText("BAM location");
   const getModelFileInput = () => screen.getByLabelText("Model file");
@@ -83,34 +84,35 @@ describe("RunParameters", () => {
   const getMetadataFileInput = () => screen.getByLabelText("Metadata file");
   const getMetadataFileDelimiterSelect = () => screen.getByLabelText("Metadata file delimiter");
   const getDescriptionColumnSelect = () => screen.getByLabelText("Description column");
-
   const getRunButton = () => screen.getByTestId("run");
 
-  const expectNoErrors = (container: HTMLElement): void => expect(container.querySelectorAll(".field-error")).toHaveLength(0);
-  const expectErrors = (container: HTMLElement, errorFields: {field: string, error?: string}[]): void => {
-    errorFields.forEach(({field, error}) => {
+  const expectNoErrors = (container: HTMLElement): void =>
+    expect(container.querySelectorAll(".field-error")).toHaveLength(0);
+  const expectErrors = (
+    container: HTMLElement,
+    errorFields: { field: string; error?: string }[]
+  ): void => {
+    errorFields.forEach(({ field, error }) => {
       const container = screen.getByTestId(`${field}-container`);
       const errorEl = within(container).getByTestId(`${field}-error`);
-      const expectedError =  error ? error[idx] : /Required value/;
+      const expectedError = error || /Required value/;
       expect(errorEl).toHaveTextContent(expectedError);
       expect(errorEl).toHaveClass("field-error");
     });
     expect(container.querySelectorAll(".field-error")).toHaveLength(errorFields.length);
-  }
+  };
 
   const expectCommonElements = async () => {
     expect(getBAMSampleTypeRadio()).toHaveAttribute("id", "bam");
     expect(getFASTQSampleTypeRadio()).toHaveAttribute("id", "fastq");
     expect(getModelFileInput()).toHaveAttribute("id", "model-field");
     expect(getMetadataFileInput()).toHaveAttribute("id", "metadata-file-field");
-    expect(getMetadataFileDelimiterSelect()).toHaveAttribute(
-        "id", "metadata-file-delimiter-field");
+    expect(getMetadataFileDelimiterSelect()).toHaveAttribute("id", "metadata-file-delimiter-field");
     expect(getDescriptionColumnSelect()).toHaveAttribute(
-        "id", "metadata-file-description-column-field");
-    expect(getOutputReportFileInput()).toHaveAttribute(
-        "id",
-        "output-report-file-field"
+      "id",
+      "metadata-file-description-column-field"
     );
+    expect(getOutputReportFileInput()).toHaveAttribute("id", "output-report-file-field");
 
     expect(getRunButton()).toBeVisible();
   };
@@ -124,7 +126,6 @@ describe("RunParameters", () => {
     expect(getOutputBAMFolderInput()).toHaveAttribute("id", "output-bam-dir-field");
     expect(screen.queryByLabelText("BAM location")).toBeNull();
   });
-
 
   test("renders as expected when sample file type is BAM", async () => {
     runParameters.sampleFileType = SampleFileType.BAM;
@@ -154,25 +155,25 @@ describe("RunParameters", () => {
     expect(fastq).toBeChecked();
   });
 
-  test("shows expected errors for incomplete FASTQ form", async() => {
+  test("shows expected errors for incomplete FASTQ form", async () => {
     const container = renderSut();
     await user.click(getRunButton());
     expectErrors(container, [
-      {field: "fastq-dir-field"},
-      {field: "model-field"},
-      {field: "output-report-file-field"},
-      {field: "output-bam-dir-field"}
+      { field: "fastq-dir-field" },
+      { field: "model-field" },
+      { field: "output-report-file-field" },
+      { field: "output-bam-dir-field" }
     ]);
   });
 
-  test("shows expected errors for incomplete BAM form", async() => {
+  test("shows expected errors for incomplete BAM form", async () => {
     const container = renderSut();
     await user.click(getBAMSampleTypeRadio());
     await user.click(getRunButton());
     expectErrors(container, [
-      {field: "bam-loc-field"},
-      {field: "model-field"},
-      {field: "output-report-file-field"}
+      { field: "bam-loc-field" },
+      { field: "model-field" },
+      { field: "output-report-file-field" }
     ]);
   });
 
@@ -187,9 +188,9 @@ describe("RunParameters", () => {
     // Press Run button - should see errors
     await user.click(getRunButton());
     expectErrors(container, [
-      {field: "model-field"},
-      {field: "output-report-file-field"},
-      {field: "output-bam-dir-field"}
+      { field: "model-field" },
+      { field: "output-report-file-field" },
+      { field: "output-bam-dir-field" }
     ]);
     expect(mockAPI.runAmpliconTyper).not.toHaveBeenCalled();
   });
@@ -199,7 +200,7 @@ describe("RunParameters", () => {
     await user.click(getFASTQFolderInput());
     await user.click(getModelFileInput());
     await user.click(getOutputBAMFolderInput());
-    await user.click(getOutputReportFileInput())
+    await user.click(getOutputReportFileInput());
     await user.click(getRunButton());
     expect(mockAPI.runAmpliconTyper).toHaveBeenCalledOnce();
     expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
@@ -229,17 +230,147 @@ describe("RunParameters", () => {
     });
   });
 
+  const metadataFileContent = "TestSample\tTestDescription\nsample1\tdescription1";
+  test("validly completes with metadata file", async () => {
+    const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileContent);
+    window.api.readTextFile = mockReadTextFile;
+    renderSut();
 
-  // TODO: validly completes with metadata file for FASTQ
-  // including delimiter and description disabled until file selected
-  // after selected. each has expected content
-  // expected metadata values passed to run
+    await user.click(getFASTQFolderInput());
+    await user.click(getModelFileInput());
+    await user.click(getOutputBAMFolderInput());
+    await user.click(getOutputReportFileInput());
 
-  // TODO: validly completes with metadata file for BAM
+    const delimiterSelect = getMetadataFileDelimiterSelect();
+    const descriptionColSelect = getDescriptionColumnSelect();
+    expect(delimiterSelect).toBeDisabled();
+    expect(descriptionColSelect).toBeDisabled();
 
-  // TODO: metadata file validation error displayed before first submit
+    await user.click(getMetadataFileInput());
+    await waitFor(() => {
+      expect(delimiterSelect).not.toBeDisabled();
+      expect(descriptionColSelect).not.toBeDisabled();
+      expect(appState.availableMetadataColumns.length).toBe(2);
+    });
 
-  // TODO: validation error for missing description column if metadata file selected
+    // select description column
+    await user.click(descriptionColSelect);
+    expect(screen.queryByText("TestSample")).not.toBeNull();
+    expect(screen.queryByText("TestDescription")).not.toBeNull();
+    await user.click(screen.getByText("TestDescription"));
+    expect(getDescriptionColumnSelect()).toHaveTextContent("TestDescription");
+
+    // wait for open combobox to close
+    await waitFor(() => {
+      expect(screen.queryByText("TestSample")).toBeNull();
+    });
+
+    await user.click(getRunButton());
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledOnce();
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
+      ...defaultRunParameters(),
+      sampleFileType: "FASTQ",
+      fastqDir: "/test/fastq",
+      modelFile: "/test/model.pkl",
+      outputBamDir: "/test/outputBAM",
+      outputReportFile: "/test/output.html",
+      metadataFile: {
+        filePath: "/test/metadata.tsv",
+        delimiter: "\t",
+        descriptionColumn: "TestDescription"
+      }
+    });
+  });
+
+   test("validly completes with metadata file and non-default delimiter", async () => {
+    const metadataFileCSVContent = "TestSample,TestDescription\nsample1,description1";
+    const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileCSVContent);
+    window.api.readTextFile = mockReadTextFile;
+    renderSut();
+
+    await user.click(getBAMSampleTypeRadio());
+    await user.click(getBAMLocationInput());
+    await user.click(getModelFileInput());
+    await user.click(getOutputReportFileInput());
+
+    const delimiterSelect = getMetadataFileDelimiterSelect();
+    const descriptionColSelect = getDescriptionColumnSelect();
+
+    await user.click(getMetadataFileInput());
+    await waitFor(() => {
+      expect(delimiterSelect).not.toBeDisabled();
+    });
+
+    await user.click(delimiterSelect);
+
+    await waitFor(() => {
+      console.log("GRANDPARENT: " + screen.getByText("comma").parentElement.parentElement.outerHTML)
+      expect(screen.getByText("comma").parentElement).toHaveAttribute("data-value", ",");
+      expect(screen.getByText("space").parentElement).toHaveAttribute("data-value", " ");
+      expect(screen.getByText("semicolon").parentElement).toHaveAttribute("data-value", ";");
+    });
+
+    //select comma
+    await user.click(screen.getByText("comma"));
+    // wait for open combobox to close
+    await waitFor(() => {
+      expect(screen.queryByText("space")).toBeNull();
+    });
+
+    // select description column
+    await user.click(descriptionColSelect);
+    await user.click(screen.getByText("TestDescription"));
+
+    // wait for open combobox to close
+    await waitFor(() => {
+      expect(screen.queryByText("TestSample")).toBeNull();
+    });
+
+    await user.click(getRunButton());
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
+      ...defaultRunParameters(),
+      sampleFileType: "BAM",
+      bamLoc: "/test/bams",
+      modelFile: "/test/model.pkl",
+      outputReportFile: "/test/output.html",
+      metadataFile: {
+        filePath: "/test/metadata.tsv",
+        delimiter: ",",
+        descriptionColumn: "TestDescription"
+      }
+    });
+  });
+
+  test("metadata file validation error displayed before first submit", async () => {
+    const metadataFileBadContent = "NOT A VALID FILE";
+    const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileBadContent);
+    window.api.readTextFile = mockReadTextFile;
+    const container = renderSut();
+    await user.click(getMetadataFileInput());
+    await waitFor(() => {
+      expectErrors(container, [
+        { field: "metadata-file-field", error: "File contains 0 rows" },
+      ]);
+    });
+  });
+
+  test("validation error displayed on submit for missing description column if metadata file selected", async () => {
+    const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileContent);
+    window.api.readTextFile = mockReadTextFile;
+    const container = renderSut();
+
+    await user.click(getFASTQFolderInput());
+    await user.click(getModelFileInput());
+    await user.click(getOutputBAMFolderInput());
+    await user.click(getOutputReportFileInput());
+
+    await user.click(getMetadataFileInput());
+    await user.click(getRunButton());
+    expectErrors(container, [
+        {field: "metadata-file-description-column-field"}
+    ]);
+    expect(mockAPI.runAmpliconTyper).not.toHaveBeenCalled();
+  });
 
   test("gets FASTQ run parameters from store", () => {
     runParameters.sampleFileType = SampleFileType.FASTQ;
@@ -254,9 +385,7 @@ describe("RunParameters", () => {
     expect(screen.getByTestId("output-report-file-field-value")).toHaveTextContent(
       "/store/output.html"
     );
-    expect(screen.getByTestId("output-bam-dir-field-value")).toHaveTextContent(
-        "/store/outputBAM"
-    );
+    expect(screen.getByTestId("output-bam-dir-field-value")).toHaveTextContent("/store/outputBAM");
   });
 
   test("gets BAM run parameters from store", () => {
@@ -269,7 +398,7 @@ describe("RunParameters", () => {
     expect(screen.getByTestId("bam-loc-field-value")).toHaveTextContent("/store/bams");
     expect(screen.getByTestId("model-field-value")).toHaveTextContent("/store/model.pkl");
     expect(screen.getByTestId("output-report-file-field-value")).toHaveTextContent(
-        "/store/output.html"
+      "/store/output.html"
     );
   });
 
@@ -278,10 +407,10 @@ describe("RunParameters", () => {
     const container = renderSut();
     await waitFor(() => {
       expectErrors(container, [
-        {field: "fastq-dir-field"},
-        {field: "model-field"},
-        {field: "output-report-file-field"},
-        {field: "output-bam-dir-field"}
+        { field: "fastq-dir-field" },
+        { field: "model-field" },
+        { field: "output-report-file-field" },
+        { field: "output-bam-dir-field" }
       ]);
     });
   });

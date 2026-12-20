@@ -138,7 +138,7 @@ function createWindow(): void {
    * Read a local text file and return its content to the main window
    */
   ipcMain.handle("read-text-file", async (_event, path: string) => {
-    const fileText =  await fs.readFile(path, { encoding: "utf8" });
+    const fileText = await fs.readFile(path, { encoding: "utf8" });
     return fileText;
   });
 }

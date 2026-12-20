@@ -1,6 +1,6 @@
-import type {AmpliconTyperRunParameters, AppState} from "../../../shared/types";
-import {SampleFileType} from "../../../shared/types";
-import type {RunParametersForm} from "$lib/types";
+import type { AmpliconTyperRunParameters, AppState } from "../../../shared/types";
+import { SampleFileType } from "../../../shared/types";
+import type { RunParametersForm } from "$lib/types";
 
 export const appState: AppState = $state({
   doneInitialValidate: false,

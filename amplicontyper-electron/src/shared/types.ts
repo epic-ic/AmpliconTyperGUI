@@ -7,7 +7,7 @@ export interface MetadataFileParameters {
   filePath: string;
   delimiter: string;
   descriptionColumn: string;
-};
+}
 
 // Parameters which are shared between both run parameters types
 export interface BaseRunParameters {

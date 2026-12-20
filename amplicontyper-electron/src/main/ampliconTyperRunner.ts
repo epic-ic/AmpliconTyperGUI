@@ -30,30 +30,22 @@ export class AmpliconTyperRunner {
     ];
 
     if (parameters.metadataFile) {
-        args.push(
-            "-d",
-            parameters.metadataFile.filePath,
-            "-column_separator",
-            parameters.metadataFile.delimiter,
-            "-description_column",
-            parameters.metadataFile.descriptionColumn
-        );
+      args.push(
+        "-d",
+        parameters.metadataFile.filePath,
+        "-column_separator",
+        parameters.metadataFile.delimiter,
+        "-description_column",
+        parameters.metadataFile.descriptionColumn
+      );
     }
 
     if (parameters.sampleFileType === SampleFileType.BAM) {
-        args.push(
-            "-b",
-            parameters.bamDir
-        );
+      args.push("-b", parameters.bamDir);
     }
 
     if (parameters.sampleFileType === SampleFileType.FASTQ) {
-        args.push(
-            "-f",
-            parameters.fastqDir,
-            "-b",
-            parameters.outputBamDir
-        );
+      args.push("-f", parameters.fastqDir, "-b", parameters.outputBamDir);
     }
 
     return new Promise((resolve, reject) => {

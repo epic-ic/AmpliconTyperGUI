@@ -22,7 +22,10 @@
   } = $props();
 </script>
 
-<div data-testid="{ labelFor ? `${labelFor}-container` : "" }" class={`space-y-2 py-3 ${className ?? ""}`}>
+<div
+  data-testid={labelFor ? `${labelFor}-container` : ""}
+  class={`space-y-2 py-3 ${className ?? ""}`}
+>
   {#if help}
     <Tooltip.Root>
       <Tooltip.Trigger class="float-right ml-2">
@@ -34,16 +37,20 @@
     </Tooltip.Root>
   {/if}
   {#if labelFor}
-  <Label
-    data-testid={`${labelFor}-label`}
-    class={["font-light", error && "text-destructive"]}
-    for={labelFor}>{label}</Label>
+    <Label
+      data-testid={`${labelFor}-label`}
+      class={["font-light", error && "text-destructive"]}
+      for={labelFor}>{label}</Label
+    >
   {:else}
     <div class={["font-light", error && "text-destructive"]}>{label}</div>
   {/if}
   {@render children()}
   {#if error}
-    <p data-testid={labelFor ? `${labelFor}-error`: ""} class="field-error text-sm font-medium text-destructive">
+    <p
+      data-testid={labelFor ? `${labelFor}-error` : ""}
+      class="field-error text-sm font-medium text-destructive"
+    >
       {error[0]}
     </p>
   {/if}
