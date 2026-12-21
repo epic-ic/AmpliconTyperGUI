@@ -1,6 +1,6 @@
 import { spawn } from "child_process";
 import path from "node:path";
-import { AmpliconTyperRunOptions } from "../shared/types";
+import { SampleFileType, AmpliconTyperRunOptions } from "../shared/types";
 
 const pathDelimiter = path.delimiter;
 
@@ -41,7 +41,7 @@ export class AmpliconTyperRunner {
     }
 
     if (parameters.sampleFileType === SampleFileType.BAM) {
-      args.push("-b", parameters.bamDir);
+      args.push("-b", parameters.bamLoc);
     }
 
     if (parameters.sampleFileType === SampleFileType.FASTQ) {
