@@ -233,7 +233,7 @@ describe("RunParameters", () => {
   const metadataFileContent = "TestSample\tTestDescription\nsample1\tdescription1";
   test("validly completes with metadata file", async () => {
     const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileContent);
-    window.api.readTextFile = mockReadTextFile;
+    mockAPI.readTextFile = mockReadTextFile;
     renderSut();
 
     await user.click(getFASTQFolderInput());
@@ -285,7 +285,7 @@ describe("RunParameters", () => {
    test("validly completes with metadata file and non-default delimiter", async () => {
     const metadataFileCSVContent = "TestSample,TestDescription\nsample1,description1";
     const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileCSVContent);
-    window.api.readTextFile = mockReadTextFile;
+    mockAPI.readTextFile = mockReadTextFile;
     renderSut();
 
     await user.click(getBAMSampleTypeRadio());
@@ -344,7 +344,7 @@ describe("RunParameters", () => {
   test("metadata file validation error displayed before first submit", async () => {
     const metadataFileBadContent = "NOT A VALID FILE";
     const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileBadContent);
-    window.api.readTextFile = mockReadTextFile;
+    mockAPI.readTextFile = mockReadTextFile;
     const container = renderSut();
     await user.click(getMetadataFileInput());
     await waitFor(() => {
@@ -356,7 +356,7 @@ describe("RunParameters", () => {
 
   test("validation error displayed on submit for missing description column if metadata file selected", async () => {
     const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileContent);
-    window.api.readTextFile = mockReadTextFile;
+    mockAPI.readTextFile = mockReadTextFile;
     const container = renderSut();
 
     await user.click(getFASTQFolderInput());

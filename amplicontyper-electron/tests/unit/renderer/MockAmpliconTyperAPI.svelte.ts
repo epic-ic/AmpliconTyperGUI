@@ -67,6 +67,7 @@ export const mockAmpliconTyperAPI = (values: Partial<APIMock>): AmpliconTyperAPI
   spyOnAPIMethod("runAmpliconTyper");
   spyOnAPIMethod("clearRun");
   spyOnAPIMethod("openRunReport");
+  spyOnAPIMethod("readTextFile");
   spyOnAPIMethod("ampliconTyperVersions", () => versions);
 
   return ampliconTyperAPI;

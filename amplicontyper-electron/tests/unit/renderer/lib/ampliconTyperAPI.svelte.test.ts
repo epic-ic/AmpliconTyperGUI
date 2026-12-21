@@ -5,6 +5,7 @@ describe("AmpliconTyperAPI", () => {
   let sut: AmpliconTyperAPI;
   const params = { fake: "param" } as any;
   const versions = { ampliconTyperGUI: "0.1.0" };
+  const textFileContent = "text\tfile\tcontent\n";
 
   const windowAPI = {
     onChunk: vi.fn(),
@@ -13,7 +14,8 @@ describe("AmpliconTyperAPI", () => {
     onError: vi.fn(),
     runAmpliconTyper: vi.fn(),
     ampliconTyperVersions: vi.fn(async () => versions),
-    openRunReport: vi.fn()
+    openRunReport: vi.fn(),
+    readTextFile: vi.fn(async () => textFileContent)
   };
 
   beforeEach(() => {
@@ -94,6 +96,12 @@ describe("AmpliconTyperAPI", () => {
 
   test("ampliconTyperVersions calls window api", async () => {
     expect(await sut.ampliconTyperVersions()).toBe(versions);
+  });
+
+  test("readTextFile calls window app", async () => {
+    const filePath = "/test/metadata.tsv";
+    expect(await sut.readTextFile(filePath)).toBe(textFileContent);
+    expect(windowAPI.readTextFile).toHaveBeenCalledWith(filePath);
   });
 
   test("openRunReport calls window api", async () => {

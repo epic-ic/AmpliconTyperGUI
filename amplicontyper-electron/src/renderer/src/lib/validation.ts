@@ -20,8 +20,8 @@ export const validateMetadataFile = async (
       fileText = await ampliconTyperAPI.readTextFile(metadataFilePath);
       console.log(`Got file text ${fileText}`)
     } catch (e) {
-      console.log(`Error getting file text`)
-      return { success: false, message: `Cannot read file: ${e.message}` };
+      const message = e instanceof Error ? e.message : String(e);
+      return { success: false, message: `Cannot read file: ${message}` };
     }
 
     const result = Papa.parse(fileText, {
@@ -64,7 +64,7 @@ export const validateMetadataDescriptionColumn = (descriptionColumn: string): Va
     return { success: false, message: "Required value" };
   }
   if (descriptionColumn && !appState.availableMetadataColumns.includes(descriptionColumn)) {
-    return { success: false, message: "Column is not present in metadata file." };
+    return { success: false, message: `Column "${descriptionColumn}" is not present in metadata file.` };
   }
 
   return { success: true };
