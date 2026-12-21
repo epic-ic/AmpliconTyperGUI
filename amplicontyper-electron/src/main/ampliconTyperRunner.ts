@@ -35,9 +35,9 @@ export class AmpliconTyperRunner {
       args.push(
         "-d",
         parameters.metadataFile.filePath,
-        "-column_separator",
+        "--column_separator",
         parameters.metadataFile.delimiter,
-        "-description_column",
+        "--description_column",
         parameters.metadataFile.descriptionColumn
       );
     }
