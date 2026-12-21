@@ -31,7 +31,7 @@ export class AmpliconTyperRunner {
       parameters.outputReportFile
     ];
 
-    if (parameters.metadataFile.metadataFile?.filePath) {
+    if (parameters.metadataFile?.filePath) {
       args.push(
         "-d",
         parameters.metadataFile.filePath,
