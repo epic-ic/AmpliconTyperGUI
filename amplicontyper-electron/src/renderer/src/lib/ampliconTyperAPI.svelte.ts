@@ -63,12 +63,13 @@ export class AmpliconTyperAPI {
   }
 
   async runAmpliconTyper(parameters: AmpliconTyperRunParameters): Promise<void> {
+    console.log(`parameters is ${JSON.stringify(parameters)}`)
     if (this.#running) {
       throw new Error("AmpliconTyper is already running");
     }
     this.#log = [];
     this.#running = true;
-    await window.api.runAmpliconTyper({ parameters: { ...parameters }, settings: {} });
+    await window.api.runAmpliconTyper({ parameters, settings: {} });
   }
 
   clearRun(): void {

@@ -18,6 +18,8 @@ export class AmpliconTyperRunner {
   ): Promise<void> {
     const { parameters } = options;
 
+    console.log(`OPTIONS ARE ${JSON.stringify(options)}`)
+
     // common args
     const args = [
       // stop AmpliconTyper from attempting to use conda to check for updates - this will fail for our
@@ -29,7 +31,7 @@ export class AmpliconTyperRunner {
       parameters.outputReportFile
     ];
 
-    if (parameters.metadataFile) {
+    if (parameters.metadataFile.metadataFile?.filePath) {
       args.push(
         "-d",
         parameters.metadataFile.filePath,
@@ -47,6 +49,8 @@ export class AmpliconTyperRunner {
     if (parameters.sampleFileType === SampleFileType.FASTQ) {
       args.push("-f", parameters.fastqDir, "-b", parameters.outputBamDir);
     }
+
+    console.log(`ARGS ARE ${JSON.stringify(args)}`)
 
     return new Promise((resolve, reject) => {
       // We need to add the installer's internal bin folder to the subprocess path so that AT's classify

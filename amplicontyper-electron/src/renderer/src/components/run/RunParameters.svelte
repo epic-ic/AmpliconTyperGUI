@@ -9,7 +9,7 @@
   import { appState, runParameters } from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
   import { runParametersSchema } from "./RunFormSchema";
-  import { SampleFileType } from "../../../../shared/types";
+  import {type AmpliconTyperRunParameters, SampleFileType} from "../../../../shared/types";
 
   type ErrorProperties =
     {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
@@ -105,7 +105,8 @@
     appState.doneInitialSubmit = true;
     const valid = await validate();
     if (valid) {
-      await ampliconTyperAPI.runAmpliconTyper(runParameters);
+      const parameters = $state.snapshot(runParameters) as AmpliconTyperRunParameters;
+      await ampliconTyperAPI.runAmpliconTyper(parameters);
     }
   }
 

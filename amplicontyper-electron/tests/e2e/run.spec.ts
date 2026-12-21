@@ -12,11 +12,17 @@ const initialiseFileDialogHandlers = async (): Promise<void> => {
     ipcMain.removeHandler("show-open-file-dialog");
     ipcMain.handle("show-open-file-dialog", async (_event, options) => {
       const testDataDir = join(repoRoot, "test_data");
-      if (options.title === "BAM folder") {
+      if (options.title === "BAM location") {
         return join(testDataDir, "bams");
+      }
+      if (options.title === "FASTQ folder") {
+        return join(testDataDir, "fastqs");
       }
       if (options.title === "Model file") {
         return join(testDataDir, "models", "typhi_v8.pkl");
+      }
+      if (options.title === "Output BAM folder") {
+        return join(testDataDir, "target_bams");
       }
       throw new Error("unknown title");
     });
@@ -43,12 +49,20 @@ test.afterEach(async () => {
 
 const getFieldFromDialogButton = (buttonElement: Locator): Locator => buttonElement.locator("..");
 
+const getBAMRadio = async (win:Page): Promise<Locator> =>
+    await win.getByRole("radio", {name: "BAM"});
+const getFASTQRadio = async (win: Page): Promise<Locator> =>
+    await win.getByRole("radio", {name: "FASTQ"});
 const getBAMFolderButton = async (win: Page): Promise<Locator> =>
-  await win.getByLabel(/BAM folder/);
+  await win.getByLabel(/BAM location/);
+const getFASTQFolderButton = async (win: Page) =>
+  await win.getByLabel(/FASTQ folder/);
 const getModelFileButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/Model file/);
 const getOutputReportFileButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/Output report file/);
+const getOutputBAMFolderButton = async (win: Page): Promise<Locator> =>
+    await win.getByLabel(/Output BAM folder/);
 const getRunButton = async (win: Page): Promise<Locator> =>
   await win.getByRole("button", { name: /Start run/ });
 const getOpenReportButton = async (win: Page): Promise<Locator> =>
@@ -58,10 +72,7 @@ const getNewRunButton = async (win: Page): Promise<Locator> =>
 const getRunProgressSpinner = async (win: Page): Promise<Locator> =>
   await win.getByTestId("run-progress-spinner");
 
-const fillRunParameters = async (win: Page): Promise<void> => {
-  const bamFolderButton = await getBAMFolderButton(win);
-  await bamFolderButton.click();
-
+const fillCommonRunParameters = async (win: Page): Promise<void> => {
   const modelFileButton = await getModelFileButton(win);
   await modelFileButton.click();
 
@@ -83,33 +94,7 @@ const expectErrorMessage = async (
   }
 };
 
-test("can fill in run parameters form and run AmpliconTyper", async () => {
-  const win = await getWindow(electronApp);
-  await fillRunParameters(win);
-
-  // Check can see tooltip text
-  const tooltipTrigger = await win.locator("button[data-slot='tooltip-trigger']").nth(0);
-  await tooltipTrigger.hover();
-  await expect(await win.locator("div[data-bits-floating-content-wrapper]")).toHaveText(
-    /Folder which contains either input BAM files, or an individual BAM and corresponding BAM index files/
-  );
-
-  // A wait seems to necessary here to allow updates before submitting run
-  await win.waitForTimeout(2000);
-  const runButton = await getRunButton(win);
-  await runButton.click();
-
-  // See progress spinner
-  await expect(await getRunProgressSpinner(win)).toBeVisible();
-
-  // Open output buttons are not visible yet
-  await expect(await getOpenReportButton(win)).toHaveCount(0);
-  const newRunButton = await getNewRunButton(win);
-  await expect(newRunButton).toHaveCount(0);
-
-  // Can no longer see parameters form control
-  await expect(await getBAMFolderButton(win)).toHaveCount(0);
-
+const waitForRunToBeComplete = async (win: Page) => {
   // See expected start run text in log
   const log = await win.getByTestId("logs");
   await expect(log).toHaveText(/Processing data/, { timeout: 15_000 });
@@ -123,12 +108,78 @@ test("can fill in run parameters form and run AmpliconTyper", async () => {
   await expect(await getNewRunButton(win)).toBeEnabled();
   await expect(await win.getByTestId("run-progress-check")).toBeVisible();
 
+  const newRunButton = await getNewRunButton(win);
   await newRunButton.click();
-  await expect(await getBAMFolderButton(win)).toBeVisible();
+  await expect(await getBAMRadio(win)).toBeVisible();
+};
+
+test("can fill in run parameters form and run AmpliconTyper for BAM sample type", async () => {
+  const win = await getWindow(electronApp);
+
+  const bamRadio = await getBAMRadio(win);
+  await bamRadio.click();
+
+  const bamFolderButton = await getBAMFolderButton(win);
+  await bamFolderButton.click();
+
+  await fillCommonRunParameters(win);
+
+  // Check can see tooltip text
+  const tooltipTrigger = await win.locator("button[data-slot='tooltip-trigger']").nth(0);
+  await tooltipTrigger.hover();
+  await expect(await win.locator("div[data-bits-floating-content-wrapper]")).toHaveText(
+    /Select whether your input files are in FASTQ or BAM format/
+  );
+
+  // A wait seems to necessary here to allow updates before submitting run
+  await win.waitForTimeout(2000);
+  const runButton = await getRunButton(win);
+  await runButton.click();
+
+  // See progress spinner
+  await expect(await getRunProgressSpinner(win)).toBeVisible();
+  // TODO: expect to see bamloc in progress view
+
+  // Open output buttons are not visible yet
+  await expect(await getOpenReportButton(win)).toHaveCount(0);
+  const newRunButton = await getNewRunButton(win);
+  await expect(newRunButton).toHaveCount(0);
+
+  // Can no longer see parameters form control
+  await expect(await getBAMRadio(win)).toHaveCount(0);
+
+  await waitForRunToBeComplete(win);
 });
 
-test("can see validation errors when submit run with missing values", async () => {
+test("can fill in run parameters form and run AmpliconTyper for FASTQ sample type", async () => {
   const win = await getWindow(electronApp);
+
+  const fastqFolderButton = await getFASTQFolderButton(win);
+  await fastqFolderButton.click();
+
+  const outputBAMFolderButton = await getOutputBAMFolderButton(win);
+  await outputBAMFolderButton.click();
+
+  await fillCommonRunParameters(win);
+
+  // A wait seems to necessary here to allow updates before submitting run
+  await win.waitForTimeout(2000);
+  const runButton = await getRunButton(win);
+  await runButton.click();
+
+  // See progress spinner
+  await expect(await getRunProgressSpinner(win)).toBeVisible();
+  // TODO: expect to see fastq dir in progress view
+
+  await waitForRunToBeComplete(win);
+})
+
+
+test("can see validation errors when submit run with missing values for BAM sample type", async () => {
+  const win = await getWindow(electronApp);
+
+  const bamRadio = await getBAMRadio(win);
+  await bamRadio.click();
 
   const bamBtn = await getBAMFolderButton(win);
   const bamField = await getFieldFromDialogButton(bamBtn);
@@ -172,3 +223,13 @@ test("can see validation errors when submit run with missing values", async () =
   await runBtn.click();
   await expect(await getRunProgressSpinner(win)).toBeVisible();
 });
+
+// TODO: validation errors for FASTQ sample type
+
+// TODO: see expected errors in form when first select file
+// TODO: open report and check sample descriptions usd
+//test("can set metadata file values and see descriptions in output report, for BAM sample type");
+
+// TODO: use comma separated metadata - see error in form when first select file w default delimiter
+//test("can set metadtata file values and see description in output report, for FASTQ sample type");
+
