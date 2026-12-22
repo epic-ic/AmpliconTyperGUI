@@ -13,11 +13,11 @@ describe("validateMetadataFile", () => {
         appState.availableMetadataColumns = [];
     });
 
-    const mockReadFileText = async (fileText: string) => {
+    const mockReadFileText = (fileText: string): void => {
         (mockAPI.readTextFile as Mock).mockImplementation(async () => fileText);
     };
 
-    const expectEmptyAppStateCols = () => {
+    const expectEmptyAppStateCols = (): void => {
         expect(appState.availableMetadataColumns).toStrictEqual([]);
     };
 

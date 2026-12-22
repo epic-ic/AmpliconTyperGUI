@@ -67,24 +67,24 @@ describe("RunParameters", () => {
     } as any;
   });
 
-  const renderSut = () => {
+  const renderSut = (): HTMLElement => {
     const { container } = render(RunRelatedComponentInTestContext, {
       props: { componentName: "RunParameters" }
     });
     return container;
   };
 
-  const getBAMSampleTypeRadio = () => screen.getByRole("radio", { name: "BAM" });
-  const getFASTQSampleTypeRadio = () => screen.getByRole("radio", { name: "FASTQ" });
-  const getFASTQFolderInput = () => screen.getByLabelText("FASTQ folder");
-  const getBAMLocationInput = () => screen.getByLabelText("BAM location");
-  const getModelFileInput = () => screen.getByLabelText("Model file");
-  const getOutputBAMFolderInput = () => screen.getByLabelText("Output BAM folder");
-  const getOutputReportFileInput = () => screen.getByLabelText("Output report file name");
-  const getMetadataFileInput = () => screen.getByLabelText("Metadata file");
-  const getMetadataFileDelimiterSelect = () => screen.getByLabelText("Metadata file delimiter");
-  const getDescriptionColumnSelect = () => screen.getByLabelText("Description column");
-  const getRunButton = () => screen.getByTestId("run");
+  const getBAMSampleTypeRadio = (): HTMLElement => screen.getByRole("radio", { name: "BAM" });
+  const getFASTQSampleTypeRadio = (): HTMLElement => screen.getByRole("radio", { name: "FASTQ" });
+  const getFASTQFolderInput = (): HTMLElement => screen.getByLabelText("FASTQ folder");
+  const getBAMLocationInput = (): HTMLElement => screen.getByLabelText("BAM location");
+  const getModelFileInput = (): HTMLElement => screen.getByLabelText("Model file");
+  const getOutputBAMFolderInput = (): HTMLElement => screen.getByLabelText("Output BAM folder");
+  const getOutputReportFileInput = (): HTMLElement => screen.getByLabelText("Output report file name");
+  const getMetadataFileInput = (): HTMLElement => screen.getByLabelText("Metadata file");
+  const getMetadataFileDelimiterSelect = (): HTMLElement => screen.getByLabelText("Metadata file delimiter");
+  const getDescriptionColumnSelect = (): HTMLElement => screen.getByLabelText("Description column");
+  const getRunButton = (): HTMLElement => screen.getByTestId("run");
 
   const expectNoErrors = (container: HTMLElement): void =>
     expect(container.querySelectorAll(".field-error")).toHaveLength(0);
@@ -102,7 +102,7 @@ describe("RunParameters", () => {
     expect(container.querySelectorAll(".field-error")).toHaveLength(errorFields.length);
   };
 
-  const expectCommonElements = async () => {
+  const expectCommonElements = async (): Promise<void> => {
     expect(getBAMSampleTypeRadio()).toHaveAttribute("id", "bam");
     expect(getFASTQSampleTypeRadio()).toHaveAttribute("id", "fastq");
     expect(getModelFileInput()).toHaveAttribute("id", "model-field");

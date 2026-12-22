@@ -19,7 +19,7 @@ describe("RunProgress", () => {
     vi.useRealTimers();
   });
 
-  const expectCommonRunningElements = () => {
+  const expectCommonRunningElements = (): void => {
     expect(screen.getByTestId("run-progress")).toHaveTextContent("Run Progress");
     expect(screen.getByTestId("running-for")).toHaveTextContent("Running classify for:");
 

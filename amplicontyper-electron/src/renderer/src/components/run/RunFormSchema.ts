@@ -1,4 +1,4 @@
-import { z, type ZodString } from "zod";
+import {z, type ZodString} from "zod";
 import { SampleFileType } from "../../../../shared/types";
 import { validateMetadataDescriptionColumn, validateMetadataFile } from "$lib/validation";
 
@@ -54,5 +54,6 @@ const fastqSchema = baseSchema.safeExtend({
   outputBamDir: requiredString()
 });
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export const runParametersSchema = () =>
   z.discriminatedUnion("sampleFileType", [bamSchema, fastqSchema]);

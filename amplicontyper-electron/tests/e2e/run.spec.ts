@@ -56,7 +56,7 @@ const getBAMRadio = async (win:Page): Promise<Locator> =>
     await win.getByRole("radio", {name: "BAM"});
 const getBAMFolderButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/BAM location/);
-const getFASTQFolderButton = async (win: Page) =>
+const getFASTQFolderButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/FASTQ folder/);
 const getModelFileButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/Model file/);
@@ -101,7 +101,7 @@ const expectErrorMessage = async (
   }
 };
 
-const waitForRunToBeComplete = async (win: Page) => {
+const waitForRunToBeComplete = async (win: Page): Promise<void> => {
   // See expected start run text in log
   const log = await win.getByTestId("logs");
   await expect(log).toHaveText(/Processing data/, { timeout: 15_000 });
@@ -288,7 +288,7 @@ test("can see validation errors when submit run with missing values for FASTQ sa
   await expect(await getRunProgressSpinner(win)).toBeVisible();
 });
 
-const selectDescriptionColumn = async (win: Page) => {
+const selectDescriptionColumn = async (win: Page): Promise<void> => {
   const descriptionColumnButton = await getDescriptionColumnButton(win);
   await expect(descriptionColumnButton).toBeEnabled();
   await descriptionColumnButton.click();

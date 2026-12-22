@@ -40,7 +40,7 @@ describe("AmpliconTyperRunner", () => {
     spawn.mockReturnValue(proc);
   });
 
-  const mockCompleteRun = async (runPromise: Promise<void>, output: PassThrough) => {
+  const mockCompleteRun = async (runPromise: Promise<void>, output: PassThrough): Promise<void> => {
     proc.stdout.end("stdout\n");
     await once(proc.stdout, "end");
     proc.stderr.end("");
