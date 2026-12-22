@@ -68,17 +68,20 @@
       const errorProperties = z.treeifyError(result.error).properties;
       if (appState.doneInitialSubmit) {
         errors = errorProperties || {};
-      } else if (errorProperties?.metadataFile?.properties?.filePath) {
+      } else {
         // In the special case where we're updating metadata file before initial
         // submit we do want to see errors for the file (which explains why description
         // column options may not appear) but not for anything else.
-        errors = {
-          metadataFile: {
-            properties: {
-              filePath: errorProperties.metadataFile.properties.filePath
+        if (errorProperties?.metadataFile?.properties) {
+          errors = {
+            metadataFile: {
+              properties: errorProperties.metadataFile.properties
             }
-          }
-        };
+          };
+        } else {
+          // metadata file is ok, so clear any errors
+          errors = {};
+        }
       }
     } else {
       errors = {};
@@ -90,7 +93,7 @@
   async function onChange(metadataFileChange = false): Promise<void> {
     // validate after every change after initial failed submit, so user
     // can see when form becomes valid
-    // In the case of metadataFilePath - because this selection creates
+    // In the case of metadataFilePath or delimiter - because this selection creates
     // the options for description column, we want to see any errors
     // for that immediately, and also want to trigger the validate code
     // to generate the columns.
@@ -214,7 +217,7 @@
           type="single"
           items={metadataDelimiters}
           bind:value={runParameters.metadataFile!.delimiter}
-          onValueChange={() => onChange()}
+          onValueChange={() => onChange(true)}
         >
           <Select.Trigger id="metadata-file-delimiter-field" class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
@@ -239,7 +242,7 @@
           type="single"
           items={appState.availableMetadataColumns.map((s: string) => ({ value: s, label: s }))}
           bind:value={runParameters.metadataFile!.descriptionColumn}
-          onValueChange={() => onChange()}
+          onValueChange={() => onChange(true)}
         >
           <Select.Trigger id="metadata-file-description-column-field" class="w-60">
             <Select.Value placeholder="Description column" />
