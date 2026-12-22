@@ -1,4 +1,4 @@
-import type { AmpliconTyperRunParameters, AppState } from "../../../shared/types";
+import type { AppState } from "../../../shared/types";
 import { SampleFileType } from "../../../shared/types";
 import type { RunParametersForm } from "$lib/types";
 

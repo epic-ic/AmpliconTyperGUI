@@ -1,4 +1,4 @@
-import { z, type ZodString, type ZodObject } from "zod";
+import { z, type ZodString } from "zod";
 import { SampleFileType } from "../../../../shared/types";
 import { validateMetadataDescriptionColumn, validateMetadataFile } from "$lib/validation";
 

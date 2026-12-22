@@ -11,7 +11,7 @@ export const validateMetadataFile = async (
   metadataFilePath: string,
   delimiter: string
 ): Promise<ValidationResult> => {
-  let availableColumns = [];
+  let availableColumns: string[] = [];
   if (metadataFilePath) {
     // Read file and check if it is a valid delimited file
     let fileText;
@@ -42,10 +42,10 @@ export const validateMetadataFile = async (
       return { success: false, message: "File contains 0 rows" };
     }
 
-    if (result.meta.fields.length < 2) {
+    if (!result.meta.fields || result.meta.fields.length < 2) {
       return { success: false, message: "Expected at least two columns" };
     }
-    availableColumns = result.meta.fields;
+    availableColumns = result.meta.fields || [];
   }
 
   // No errors, or no file set, so update available metadata columns in the store

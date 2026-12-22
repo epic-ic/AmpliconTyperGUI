@@ -1,4 +1,4 @@
-import { describe, expect, test, vi, beforeEach } from "vitest";
+import { describe, expect, test, beforeEach, type Mock } from "vitest";
 import type {AmpliconTyperAPI} from "$lib/ampliconTyperAPI.svelte";
 import {mockAmpliconTyperAPI} from "../MockAmpliconTyperAPI.svelte";
 import {validateMetadataFile, validateMetadataDescriptionColumn} from "$lib/validation";
@@ -14,7 +14,7 @@ describe("validateMetadataFile", () => {
     });
 
     const mockReadFileText = async (fileText: string) => {
-        mockAPI.readTextFile.mockImplementation(async () => fileText);
+        (mockAPI.readTextFile as Mock).mockImplementation(async () => fileText);
     };
 
     const expectEmptyAppStateCols = () => {
@@ -37,7 +37,7 @@ describe("validateMetadataFile", () => {
     });
 
     test("returns expected error when cannot read file text", async () => {
-        mockAPI.readTextFile.mockImplementation(async () => {
+        (mockAPI.readTextFile as Mock).mockImplementation(async () => {
             throw Error("oh no")
         });
         let result = await validateMetadataFile(filePath, "\t");
@@ -45,7 +45,7 @@ describe("validateMetadataFile", () => {
         expectEmptyAppStateCols();
 
         // check handler non-Error errors too
-        mockAPI.readTextFile.mockImplementation(async () => {
+        (mockAPI.readTextFile as Mock).mockImplementation(async () => {
             throw "also oh no"
         });
         result = await validateMetadataFile(filePath, "\t");

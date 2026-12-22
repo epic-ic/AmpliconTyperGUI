@@ -3,7 +3,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, test, vi, beforeEach } from "vitest";
 import { AmpliconTyperRunner } from "../../../src/main/ampliconTyperRunner";
-import {SampleFileType} from "../../../src/shared/types";
+import {AmpliconTyperRunParameters, SampleFileType} from "../../../src/shared/types";
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("child_process", () => ({ spawn }));
@@ -22,7 +22,7 @@ describe("AmpliconTyperRunner", () => {
   const settings = {};
 
   const sut = new AmpliconTyperRunner(exePath, binPath);
-  let proc;
+  let proc: any;
 
   const commonArgs = [
     "--skip_update_check",
@@ -52,7 +52,7 @@ describe("AmpliconTyperRunner", () => {
   };
 
   test("calls spawn with expected args for BAM sample type", async () => {
-    const parameters = {
+    const parameters: AmpliconTyperRunParameters = {
       sampleFileType: SampleFileType.BAM,
       bamLoc: "/bams",
       modelFile: "/model.pkl",
@@ -75,7 +75,7 @@ describe("AmpliconTyperRunner", () => {
   });
 
   test("calls spawn with expected args for FASTQ sample type", async () => {
-    const parameters = {
+    const parameters: AmpliconTyperRunParameters = {
       sampleFileType: SampleFileType.FASTQ,
       fastqDir: "/fastq",
       outputBamDir: "/output/bams",
@@ -101,7 +101,7 @@ describe("AmpliconTyperRunner", () => {
   });
 
   test("calls spawn with expected args when metadata file is defined", async () => {
-    const parameters = {
+    const parameters: AmpliconTyperRunParameters = {
       sampleFileType: SampleFileType.FASTQ,
       fastqDir: "/fastq",
       outputBamDir: "/output/bams",
@@ -141,7 +141,12 @@ describe("AmpliconTyperRunner", () => {
     const output = new PassThrough();
     const run = sut.runAmpliconTyper(
         {
-          parameters: {bamDir: "/bams", modelFile: "/model.pkl", outputReportFile: "/report.html"},
+          parameters: {
+            sampleFileType: SampleFileType.BAM,
+            bamLoc: "/bams",
+            modelFile: "/model.pkl",
+            outputReportFile: "/report.html"
+          },
           settings
         },
         output

@@ -52,6 +52,7 @@
     "@testing-library/svelte": "^5.3.1",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.19.1",
+    "@types/papaparse": "^5.5.3",
     "@vitest/coverage-istanbul": "^4.0.18",
     "ansi-parser": "^3.2.11",
     "bits-ui": "^2.22.0",

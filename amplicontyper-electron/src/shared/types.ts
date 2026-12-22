@@ -67,6 +67,7 @@ export interface OpenFileDialogOptions extends SaveFileDialogOptions {
 export interface AmpliconTyperWindowAPI {
   ampliconTyperVersions: () => Promise<AmpliconTyperVersions>;
   runAmpliconTyper: (options: AmpliconTyperRunOptions) => Promise<void>;
+  readTextFile: (filePath: string) => Promise<string>;
   showOpenFileDialog: (options: OpenFileDialogOptions) => Promise<string | null>;
   showSaveFileDialog: (option: SaveFileDialogOptions) => Promise<string | null>;
   openRunReport: (reportFilePath: string) => Promise<void>;

@@ -11,10 +11,10 @@
   import { runParametersSchema } from "./RunFormSchema";
   import {type AmpliconTyperRunParameters, SampleFileType} from "../../../../shared/types";
 
-  type ErrorProperties =
-    {} | ReturnType<typeof z.treeifyError<z.infer<typeof runParametersSchema>>>["properties"];
 
-  let errors = $state<ErrorProperties | undefined>({});
+  type ErrorProperties = Record<string, {errors?: string[], properties?: ErrorProperties}>;
+
+  let errors = $state<ErrorProperties>({});
 
   const labels = {
     sampleFileType: {
@@ -68,15 +68,15 @@
     if (!result.success) {
       const errorProperties = z.treeifyError(result.error).properties;
       if (appState.doneInitialSubmit) {
-        errors = errorProperties;
-      } else {
+        errors = errorProperties || {};
+      } else if (errorProperties?.metadataFile?.properties?.filePath) {
         // In the special case where we're updating metadata file before initial
         // submit we do want to see errors for the file (which explains why description
         // column options may not appear) but not for anything else.
         errors = {
           metadataFile: {
             properties: {
-              filePath: errorProperties.metadataFile?.properties?.filePath
+              filePath: errorProperties.metadataFile.properties.filePath
             }
           }
         };
@@ -200,7 +200,7 @@
         selectFolder={false}
         filters={[{ name: "Metadata Files", extensions: ["tsv", "csv", "txt"] }]}
         onchange={() => onChange(true)}
-        bind:value={runParameters.metadataFile.filePath}
+        bind:value={runParameters.metadataFile!.filePath}
       ></FileSelect>
     </FormField>
     <div class="flex space-x-5 gap-5">
@@ -211,11 +211,11 @@
         labelFor="metadata-file-delimiter-field"
       >
         <Select.Root
-          disabled={!runParameters.metadataFile.filePath}
+          disabled={!runParameters.metadataFile!.filePath}
           type="single"
           items={metadataDelimiters}
-          bind:value={runParameters.metadataFile.delimiter}
-          onValueChange={onChange}
+          bind:value={runParameters.metadataFile!.delimiter}
+          onValueChange={() => onChange()}
         >
           <Select.Trigger id="metadata-file-delimiter-field" class="w-24">
             <Select.Value placeholder="Metadata file delimiter" />
@@ -238,9 +238,9 @@
         <Select.Root
           disabled={!appState.availableMetadataColumns.length}
           type="single"
-          items={appState.availableMetadataColumns}
-          bind:value={runParameters.metadataFile.descriptionColumn}
-          onValueChange={onChange}
+          items={appState.availableMetadataColumns.map((s: string) => ({value: s, label: s}))}
+          bind:value={runParameters.metadataFile!.descriptionColumn}
+          onValueChange={() => onChange()}
         >
           <Select.Trigger id="metadata-file-description-column-field" class="w-60">
             <Select.Value placeholder="Description column" />
