@@ -304,7 +304,6 @@ describe("RunParameters", () => {
     await user.click(delimiterSelect);
 
     await waitFor(() => {
-      console.log("GRANDPARENT: " + screen.getByText("comma").parentElement.parentElement.outerHTML)
       expect(screen.getByText("comma").parentElement).toHaveAttribute("data-value", ",");
       expect(screen.getByText("space").parentElement).toHaveAttribute("data-value", " ");
       expect(screen.getByText("semicolon").parentElement).toHaveAttribute("data-value", ";");

@@ -17,11 +17,8 @@ const baseSchema = z
   })
   .superRefine(async (data, ctx) => {
     const filePath = data.metadataFile.filePath;
-    console.log(`Metadata file path is ${filePath}`)
     if (filePath) {
-      console.log("Got file path!")
       const metadataFileResult = await validateMetadataFile(filePath, data.metadataFile.delimiter);
-      console.log(`Metadata file result: ${JSON.stringify(metadataFileResult)}`)
       if (!metadataFileResult.success) {
         ctx.addIssue({
           code: "custom",
@@ -36,7 +33,6 @@ const baseSchema = z
           data.metadataFile.descriptionColumn
         );
         if (!descriptionColumnResult.success) {
-          console.log(`description valudation failed with error: ${descriptionColumnResult.message}`);
           ctx.addIssue({
             code: "custom",
             message: descriptionColumnResult.message,

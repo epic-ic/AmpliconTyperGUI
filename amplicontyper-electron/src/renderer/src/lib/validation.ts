@@ -11,14 +11,12 @@ export const validateMetadataFile = async (
   metadataFilePath: string,
   delimiter: string
 ): Promise<ValidationResult> => {
-  console.log(`VALIDATING FILE PATH ${metadataFilePath}`)
   let availableColumns = [];
   if (metadataFilePath) {
     // Read file and check if it is a valid delimited file
     let fileText;
     try {
       fileText = await ampliconTyperAPI.readTextFile(metadataFilePath);
-      console.log(`Got file text ${fileText}`)
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       return { success: false, message: `Cannot read file: ${message}` };
@@ -51,7 +49,6 @@ export const validateMetadataFile = async (
   }
 
   // No errors, or no file set, so update available metadata columns in the store
-  console.log(`Setting available columns: ${JSON.stringify(availableColumns)}`)
   appState.availableMetadataColumns = [...availableColumns];
 
   return { success: true };
