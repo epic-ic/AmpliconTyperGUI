@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
-import {render, screen, waitFor, within} from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import { SampleFileType } from "../../../../../src/shared/types";
 import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
@@ -80,9 +80,11 @@ describe("RunParameters", () => {
   const getBAMLocationInput = (): HTMLElement => screen.getByLabelText("BAM location");
   const getModelFileInput = (): HTMLElement => screen.getByLabelText("Model file");
   const getOutputBAMFolderInput = (): HTMLElement => screen.getByLabelText("Output BAM folder");
-  const getOutputReportFileInput = (): HTMLElement => screen.getByLabelText("Output report file name");
+  const getOutputReportFileInput = (): HTMLElement =>
+    screen.getByLabelText("Output report file name");
   const getMetadataFileInput = (): HTMLElement => screen.getByLabelText("Metadata file");
-  const getMetadataFileDelimiterSelect = (): HTMLElement => screen.getByLabelText("Metadata file delimiter");
+  const getMetadataFileDelimiterSelect = (): HTMLElement =>
+    screen.getByLabelText("Metadata file delimiter");
   const getDescriptionColumnSelect = (): HTMLElement => screen.getByLabelText("Description column");
   const getRunButton = (): HTMLElement => screen.getByTestId("run");
 
@@ -282,7 +284,7 @@ describe("RunParameters", () => {
     });
   });
 
-   test("validly completes with metadata file and non-default delimiter", async () => {
+  test("validly completes with metadata file and non-default delimiter", async () => {
     const metadataFileCSVContent = "TestSample,TestDescription\nsample1,description1";
     const mockReadTextFile = vi.fn().mockImplementation(async () => metadataFileCSVContent);
     mockAPI.readTextFile = mockReadTextFile;
@@ -347,9 +349,7 @@ describe("RunParameters", () => {
     const container = renderSut();
     await user.click(getMetadataFileInput());
     await waitFor(() => {
-      expectErrors(container, [
-        { field: "metadata-file-field", error: "File contains 0 rows" },
-      ]);
+      expectErrors(container, [{ field: "metadata-file-field", error: "File contains 0 rows" }]);
     });
   });
 
@@ -365,9 +365,7 @@ describe("RunParameters", () => {
 
     await user.click(getMetadataFileInput());
     await user.click(getRunButton());
-    expectErrors(container, [
-        {field: "metadata-file-description-column-field"}
-    ]);
+    expectErrors(container, [{ field: "metadata-file-description-column-field" }]);
     expect(mockAPI.runAmpliconTyper).not.toHaveBeenCalled();
   });
 

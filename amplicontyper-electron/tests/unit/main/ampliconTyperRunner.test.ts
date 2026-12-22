@@ -3,7 +3,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, test, vi, beforeEach } from "vitest";
 import { AmpliconTyperRunner } from "../../../src/main/ampliconTyperRunner";
-import {AmpliconTyperRunParameters, SampleFileType} from "../../../src/shared/types";
+import { AmpliconTyperRunParameters, SampleFileType } from "../../../src/shared/types";
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("child_process", () => ({ spawn }));
@@ -24,13 +24,7 @@ describe("AmpliconTyperRunner", () => {
   const sut = new AmpliconTyperRunner(exePath, binPath);
   let proc: any;
 
-  const commonArgs = [
-    "--skip_update_check",
-    "-m",
-    "/model.pkl",
-    "-o",
-    "/output/report/html",
-  ];
+  const commonArgs = ["--skip_update_check", "-m", "/model.pkl", "-o", "/output/report/html"];
 
   beforeEach(() => {
     proc = Object.assign(new EventEmitter(), {
@@ -60,17 +54,10 @@ describe("AmpliconTyperRunner", () => {
     };
 
     const output = new PassThrough();
-    const run = sut.runAmpliconTyper(
-        {parameters, settings},
-        output
-    );
+    const run = sut.runAmpliconTyper({ parameters, settings }, output);
     await mockCompleteRun(run, output);
 
-    const expectedArgs = [
-      ...commonArgs,
-      "-b",
-      "/bams"
-    ];
+    const expectedArgs = [...commonArgs, "-b", "/bams"];
     expect(spawn).toHaveBeenCalledWith(exePath, expectedArgs, expectedEnv);
   });
 
@@ -84,19 +71,10 @@ describe("AmpliconTyperRunner", () => {
     };
 
     const output = new PassThrough();
-    const run = sut.runAmpliconTyper(
-        {parameters, settings},
-        output
-    );
+    const run = sut.runAmpliconTyper({ parameters, settings }, output);
     await mockCompleteRun(run, output);
 
-    const expectedArgs = [
-      ...commonArgs,
-      "-f",
-      "/fastq",
-      "-b",
-      "/output/bams"
-    ];
+    const expectedArgs = [...commonArgs, "-f", "/fastq", "-b", "/output/bams"];
     expect(spawn).toHaveBeenCalledWith(exePath, expectedArgs, expectedEnv);
   });
 
@@ -115,10 +93,7 @@ describe("AmpliconTyperRunner", () => {
     };
 
     const output = new PassThrough();
-    const run = sut.runAmpliconTyper(
-        {parameters, settings},
-        output
-    );
+    const run = sut.runAmpliconTyper({ parameters, settings }, output);
     await mockCompleteRun(run, output);
 
     const expectedArgs = [
@@ -140,16 +115,16 @@ describe("AmpliconTyperRunner", () => {
   test("keeps output stream open for late stderr (i.e. even after stdout ends) until the child process closes", async () => {
     const output = new PassThrough();
     const run = sut.runAmpliconTyper(
-        {
-          parameters: {
-            sampleFileType: SampleFileType.BAM,
-            bamLoc: "/bams",
-            modelFile: "/model.pkl",
-            outputReportFile: "/report.html"
-          },
-          settings
+      {
+        parameters: {
+          sampleFileType: SampleFileType.BAM,
+          bamLoc: "/bams",
+          modelFile: "/model.pkl",
+          outputReportFile: "/report.html"
         },
-        output
+        settings
+      },
+      output
     );
 
     proc.stdout.end("stdout\n");

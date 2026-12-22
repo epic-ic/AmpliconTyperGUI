@@ -6,7 +6,7 @@
   import { Spinner } from "$lib/shadcn/ui/spinner";
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
   import { runParameters } from "$lib/store.svelte";
-  import {SampleFileType} from "../../../../shared/types";
+  import { SampleFileType } from "../../../../shared/types";
 
   let logEl: HTMLElement;
   const ansi = new ansi_up.AnsiUp();

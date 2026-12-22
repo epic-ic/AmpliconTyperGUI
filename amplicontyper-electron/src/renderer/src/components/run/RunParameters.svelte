@@ -9,10 +9,9 @@
   import { appState, runParameters } from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
   import { runParametersSchema } from "./RunFormSchema";
-  import {type AmpliconTyperRunParameters, SampleFileType} from "../../../../shared/types";
+  import { type AmpliconTyperRunParameters, SampleFileType } from "../../../../shared/types";
 
-
-  type ErrorProperties = Record<string, {errors?: string[], properties?: ErrorProperties}>;
+  type ErrorProperties = Record<string, { errors?: string[]; properties?: ErrorProperties }>;
 
   let errors = $state<ErrorProperties>({});
 
@@ -238,7 +237,7 @@
         <Select.Root
           disabled={!appState.availableMetadataColumns.length}
           type="single"
-          items={appState.availableMetadataColumns.map((s: string) => ({value: s, label: s}))}
+          items={appState.availableMetadataColumns.map((s: string) => ({ value: s, label: s }))}
           bind:value={runParameters.metadataFile!.descriptionColumn}
           onValueChange={() => onChange()}
         >

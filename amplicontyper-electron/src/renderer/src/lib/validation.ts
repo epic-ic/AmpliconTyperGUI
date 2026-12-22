@@ -61,7 +61,10 @@ export const validateMetadataDescriptionColumn = (descriptionColumn: string): Va
     return { success: false, message: "Required value" };
   }
   if (descriptionColumn && !appState.availableMetadataColumns.includes(descriptionColumn)) {
-    return { success: false, message: `Column "${descriptionColumn}" is not present in metadata file.` };
+    return {
+      success: false,
+      message: `Column "${descriptionColumn}" is not present in metadata file.`
+    };
   }
 
   return { success: true };

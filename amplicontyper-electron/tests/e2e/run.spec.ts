@@ -52,8 +52,8 @@ test.afterEach(async () => {
 
 const getFieldFromDialogButton = (buttonElement: Locator): Locator => buttonElement.locator("..");
 
-const getBAMRadio = async (win:Page): Promise<Locator> =>
-    await win.getByRole("radio", {name: "BAM"});
+const getBAMRadio = async (win: Page): Promise<Locator> =>
+  await win.getByRole("radio", { name: "BAM" });
 const getBAMFolderButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/BAM location/);
 const getFASTQFolderButton = async (win: Page): Promise<Locator> =>
@@ -61,15 +61,19 @@ const getFASTQFolderButton = async (win: Page): Promise<Locator> =>
 const getModelFileButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/Model file/);
 const getMetadataFileButton = async (win: Page): Promise<Locator> =>
-    await win.getByRole("button", {name: "Metadata file"});
+  await win.getByRole("button", { name: "Metadata file" });
 const getMetadataFileDelimiterButton = async (win: Page): Promise<Locator> =>
-    await win.locator("div[data-testid='metadata-file-delimiter-field-container'] button[data-slot='select-trigger']");
+  await win.locator(
+    "div[data-testid='metadata-file-delimiter-field-container'] button[data-slot='select-trigger']"
+  );
 const getDescriptionColumnButton = async (win: Page): Promise<Locator> =>
-    await win.locator("div[data-testid='metadata-file-description-column-field-container'] button[data-slot='select-trigger']");
+  await win.locator(
+    "div[data-testid='metadata-file-description-column-field-container'] button[data-slot='select-trigger']"
+  );
 const getOutputReportFileButton = async (win: Page): Promise<Locator> =>
   await win.getByLabel(/Output report file/);
 const getOutputBAMFolderButton = async (win: Page): Promise<Locator> =>
-    await win.getByLabel(/Output BAM folder/);
+  await win.getByLabel(/Output BAM folder/);
 const getRunButton = async (win: Page): Promise<Locator> =>
   await win.getByRole("button", { name: /Start run/ });
 const getOpenReportButton = async (win: Page): Promise<Locator> =>
@@ -176,8 +180,7 @@ test("can fill in run parameters form and run AmpliconTyper for FASTQ sample typ
   // See progress spinner
   await expect(await getRunProgressSpinner(win)).toBeVisible();
   await waitForRunToBeComplete(win);
-})
-
+});
 
 test("can see validation errors when submit run with missing values for BAM sample type", async () => {
   const win = await getWindow(electronApp);
@@ -292,7 +295,9 @@ const selectDescriptionColumn = async (win: Page): Promise<void> => {
   const descriptionColumnButton = await getDescriptionColumnButton(win);
   await expect(descriptionColumnButton).toBeEnabled();
   await descriptionColumnButton.click();
-  const descriptionItem = await win.locator("div[data-slot='select-content'] div[data-value='Description']");
+  const descriptionItem = await win.locator(
+    "div[data-slot='select-content'] div[data-value='Description']"
+  );
   await expect(descriptionItem).toBeVisible();
   await descriptionItem.click();
 };
@@ -387,4 +392,3 @@ test("can set metadtata file values with non-default delimiter for FASTQ sample 
   await expect(await getRunProgressSpinner(win)).toBeVisible();
   await waitForRunToBeComplete(win);
 });
-
