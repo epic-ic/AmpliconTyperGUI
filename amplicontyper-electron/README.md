@@ -39,7 +39,7 @@ Test data for e2e tests and for manual testing can be found in the `test_data` f
   - FASTQ folder: `/fastq`
   - Output BAM folder: `/target_bams`
 
-For the output report file, you can choose any html file name, which may or may not exist yet. 
+For the output report file, you can choose any html file name, which may or may not exist yet.
 
 ### Troubleshooting
 
