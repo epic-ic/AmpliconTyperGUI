@@ -80,6 +80,7 @@ function createWindow(): void {
    * Display a native save file dialog and return selection to renderer
    */
   ipcMain.handle("show-save-file-dialog", async (_event, options: SaveFileDialogOptions) => {
+    // NB title for save dialog is not shown on some Linux enivronments including Ubuntu
     const result = await dialog.showSaveDialog(mainWindow, {
       title: options.title,
       defaultPath: options.defaultPath,

@@ -25,7 +25,21 @@ Before running the AmpliconTyperGUI you should do a local build of the AmpliconT
 Install deps: `npm ci`
 Run Electron app in dev mode: `npm run dev`
 
-You can also do a separate Typescript build with `npm run build` but this is not necessary for a dev run
+You can also do a separate Typescript build with `npm run build` but this is not necessary for a dev run.
+
+Test data for e2e tests and for manual testing can be found in the `test_data` folder at the root of the repo. You can use the following files and folders in `test_data` for the run parameters as follows:
+
+- Model file: `/models/typhi_v8.pkl`
+- Metadata file: `metadata.tsv` or `metadata.csv`
+
+- BAM sample type:
+  - BAM location: `/bams`
+
+- FASTQ sample type:
+  - FASTQ folder: `/fastq`
+  - Output BAM folder: `/target_bams`
+
+For the output report file, you can choose any html file name, which may or may not exist yet. 
 
 ### Troubleshooting
 
