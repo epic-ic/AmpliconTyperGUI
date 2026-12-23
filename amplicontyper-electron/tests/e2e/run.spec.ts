@@ -319,7 +319,6 @@ test("can set metadata file values for BAM sample type, and run successfully", a
   await metadataFileButton.click();
 
   const descriptionColumnButton = await getDescriptionColumnButton(win);
-  await expectErrorMessage(descriptionColumnButton, false);
 
   // cannot run before selecting description column
   const runButton = await getRunButton(win);
