@@ -6,6 +6,7 @@
   import { Spinner } from "$lib/shadcn/ui/spinner";
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
   import { runParameters } from "$lib/store.svelte";
+  import { SampleFileType } from "../../../../shared/types";
 
   let logEl: HTMLElement;
   const ansi = new ansi_up.AnsiUp();
@@ -69,10 +70,18 @@
         <div class="pl-2" data-testid="run-complete">Run complete</div>
       {/if}
     </div>
-    <div class="h-[2rem] flex items-center">
-      BAM folder:
-      <span class="font-bold">{runParameters.bamDir}</span>
-    </div>
+    {#if runParameters.sampleFileType === SampleFileType.BAM}
+      <div class="h-[2rem] flex items-center">
+        BAM location:
+        <span class="font-bold">{runParameters.bamLoc}</span>
+      </div>
+    {/if}
+    {#if runParameters.sampleFileType === SampleFileType.FASTQ}
+      <div class="h-[2rem] flex items-center">
+        FASTQ folder:
+        <span class="font-bold">{runParameters.fastqDir}</span>
+      </div>
+    {/if}
     <div class="h-[2rem] flex items-center">
       <div>
         Model:

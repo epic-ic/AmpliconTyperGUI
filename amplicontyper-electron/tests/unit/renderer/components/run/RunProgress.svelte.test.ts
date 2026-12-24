@@ -1,15 +1,16 @@
-import { describe, expect, test, afterEach, beforeAll, vi } from "vitest";
-import { screen, within, render } from "@testing-library/svelte";
+import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import RunProgress from "../../../../../src/renderer/src/components/run/RunProgress.svelte";
 import { runParameters } from "$lib/store.svelte";
 import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
+import { SampleFileType } from "../../../../../src/shared/types";
 
 describe("RunProgress", () => {
   const user = userEvent.setup();
+  const log = ["log entry 1 ", "log entry 2"];
 
   beforeAll(async () => {
-    runParameters.bamDir = "/test/bams";
     runParameters.modelFile = "/test/model.pkl";
     runParameters.outputReportFile = "/test/output.html";
   });
@@ -18,18 +19,9 @@ describe("RunProgress", () => {
     vi.useRealTimers();
   });
 
-  test("renders as expected when running", async () => {
-    mockAmpliconTyperAPI({
-      log: ["log entry 1 ", "log entry 2"],
-      running: true
-    });
-    render(RunProgress);
-
+  const expectCommonRunningElements = (): void => {
     expect(screen.getByTestId("run-progress")).toHaveTextContent("Run Progress");
     expect(screen.getByTestId("running-for")).toHaveTextContent("Running classify for:");
-
-    const bamDirDiv = screen.getByText(/BAM folder:/);
-    expect(within(bamDirDiv).getByText(/\/test\/bams/)).toBeVisible();
 
     const modelDiv = screen.getByText(/Model:/);
     expect(within(modelDiv).getByText(/\/test\/model.pkl/)).toBeVisible();
@@ -47,6 +39,36 @@ describe("RunProgress", () => {
 
     expect(screen.queryByTestId("open-report")).toBeNull();
     expect(screen.queryByTestId("new-run")).toBeNull();
+  };
+
+  test("renders as expected when running for BAM sample type", async () => {
+    runParameters.sampleFileType = SampleFileType.BAM;
+    runParameters.bamLoc = "/test/bams";
+    mockAmpliconTyperAPI({
+      log,
+      running: true
+    });
+    render(RunProgress);
+
+    const bamDirDiv = screen.getByText(/BAM location:/);
+    expect(within(bamDirDiv).getByText(/\/test\/bams/)).toBeVisible();
+
+    expectCommonRunningElements();
+  });
+
+  test("renders as expected when running for FASTQ sample type", async () => {
+    runParameters.sampleFileType = SampleFileType.FASTQ;
+    runParameters.fastqDir = "/test/fastq";
+    mockAmpliconTyperAPI({
+      log,
+      running: true
+    });
+    render(RunProgress);
+
+    const bamDirDiv = screen.getByText(/FASTQ folder:/);
+    expect(within(bamDirDiv).getByText(/\/test\/fastq/)).toBeVisible();
+
+    expectCommonRunningElements();
   });
 
   test("overridden log message is hidden", async () => {
@@ -60,7 +82,7 @@ describe("RunProgress", () => {
 
   test("see Check and Open Report and New Run buttons when running is complete with no error", async () => {
     mockAmpliconTyperAPI({
-      log: ["log entry 1 ", "log entry 2"],
+      log,
       running: false,
       success: true
     });
@@ -89,7 +111,7 @@ describe("RunProgress", () => {
 
   test("see x and error message when running is complete with error", async () => {
     mockAmpliconTyperAPI({
-      log: ["log entry 1 ", "log entry 2"],
+      log,
       running: false,
       success: false,
       error: { message: "AmpliconTyper failed", detail: "oh no" }
@@ -110,7 +132,7 @@ describe("RunProgress", () => {
   test("new run clears log", async () => {
     const api = mockAmpliconTyperAPI({
       success: true,
-      log: ["log entry 1 ", "log entry 2"],
+      log,
       running: false
     });
 
@@ -126,7 +148,7 @@ describe("RunProgress", () => {
 
     const api = mockAmpliconTyperAPI({
       success: true,
-      log: ["log entry 1 ", "log entry 2"],
+      log,
       running: false
     });
 

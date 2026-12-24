@@ -68,7 +68,7 @@ export class AmpliconTyperAPI {
     }
     this.#log = [];
     this.#running = true;
-    await window.api.runAmpliconTyper({ parameters: { ...parameters }, settings: {} });
+    await window.api.runAmpliconTyper({ parameters, settings: {} });
   }
 
   clearRun(): void {
@@ -84,6 +84,10 @@ export class AmpliconTyperAPI {
 
   async openRunReport(reportFilePath: string): Promise<void> {
     await window.api.openRunReport(reportFilePath);
+  }
+
+  async readTextFile(filePath: string): Promise<string> {
+    return await window.api.readTextFile(filePath);
   }
 }
 

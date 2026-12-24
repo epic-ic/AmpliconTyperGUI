@@ -6,5 +6,5 @@ export default defineConfig({
   use: {
     screenshot: "only-on-failure"
   },
-  retries: 2
+  retries: process.env.CI ? 2 : 1
 });
