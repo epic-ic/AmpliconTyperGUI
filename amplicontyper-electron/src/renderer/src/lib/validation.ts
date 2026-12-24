@@ -11,6 +11,7 @@ export const validateMetadataFile = async (
   metadataFilePath: string,
   delimiter: string
 ): Promise<ValidationResult> => {
+  appState.availableMetadataColumns = [];
   let availableColumns: string[] = [];
   if (metadataFilePath) {
     // Read file and check if it is a valid delimited file
