@@ -62,8 +62,11 @@
     { label: "semicolon", value: ";" }
   ];
 
-  async function validate(): Promise<boolean> {
-    const result = await runParametersSchema().safeParseAsync({ ...runParameters });
+  async function validate(parameters?: AmpliconTyperRunParameters): Promise<boolean> {
+    if (!parameters) {
+      parameters = runParameters as AmpliconTyperRunParameters;
+    }
+    const result = await runParametersSchema().safeParseAsync({ ...parameters });
     if (!result.success) {
       const errorProperties = z.treeifyError(result.error).properties;
       if (appState.doneInitialSubmit) {
@@ -105,9 +108,9 @@
   async function onSubmit(e: Event): Promise<void> {
     e.preventDefault();
     appState.doneInitialSubmit = true;
-    const valid = await validate();
+    const parameters = $state.snapshot(runParameters) as AmpliconTyperRunParameters;
+    const valid = await validate(parameters);
     if (valid) {
-      const parameters = $state.snapshot(runParameters) as AmpliconTyperRunParameters;
       await ampliconTyperAPI.runAmpliconTyper(parameters);
     }
   }
