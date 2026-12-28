@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
 
-export default async (context) => {
+export default async (context): Promise<void> => {
     const platform = context.electronPlatformName;
     const perms = 0o755;
 
