@@ -37,5 +37,11 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-explicit-any": "off"
     }
+  },
+  {
+    files: ["**/*.js"],
+    rules: {
+      "@typescript-eslint/explicit-function-return-type": "off"
+    }
   }
 );
