@@ -37,6 +37,7 @@ async function createWindow(): Promise<void> {
     width: 1200,
     height: 900,
     show: false,
+    icon: app.isPackaged ? path.join(process.resourcesPath, "icon.png") : "",
     autoHideMenuBar: true,
     ...(process.platform === "linux" ? { icon } : {}),
     webPreferences: {
