@@ -1,5 +1,5 @@
 # AmpliconTyperGUI
-A desktop application for running [AmplicanTyper](https://github.com/AntonS-bio/AmpliconTyper) classification, implemented with
+A desktop application for running [AmpliconTyper](https://github.com/AntonS-bio/AmpliconTyper) classification, implemented with
 [Electron](https://www.electronjs.org/).
 
 ### :wrench: This is a work in progress. :wrench:

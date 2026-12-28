@@ -25,5 +25,5 @@ export default {
         createStartMenuShortcut: true,
         shortcutName: "AmpliconTyperGUI",
         artifactName: "${productName} Setup ${version}-${os}.${ext}",
-    },
+    }
 };

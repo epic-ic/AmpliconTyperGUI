@@ -6,19 +6,19 @@ import icon from "../../resources/icon.png?asset";
 import { AmpliconTyperRunner } from "./ampliconTyperRunner";
 import { Writable } from "node:stream";
 import {
-    OpenFileDialogOptions,
-    SaveFileDialogOptions,
-    AmpliconTyperRunOptions,
-    AmpliconTyperVersions,
+  OpenFileDialogOptions,
+  SaveFileDialogOptions,
+  AmpliconTyperRunOptions,
+  AmpliconTyperVersions
 } from "../shared/types";
 import {isWindows, isWSLInstalled} from "./utils";
 
 // TODO: specify AmpliconTyper version. This should be the version we use when we build the PyInstaller
 const ampliconTyperGUIVersion = pkg.version;
-
 let runner: AmpliconTyperRunner;
 
 async function createWindow(): Promise<void> {
+
     if (isWindows()) {
         const wslInstalled = await isWSLInstalled();
         if (!wslInstalled) {
@@ -69,96 +69,81 @@ async function createWindow(): Promise<void> {
         mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
     }
 
-    /**
-     * Get the current versions of AmpliconTyperGUI and (TODO) AmpliconTyper
-     */
-    ipcMain.handle("amplicontyper-versions", (_event): AmpliconTyperVersions => {
-        return {
-            ampliconTyperGUI: ampliconTyperGUIVersion
-        };
+
+  /**
+   * Get the current versions of AmpliconTyperGUI and (TODO) AmpliconTyper
+   */
+  ipcMain.handle("amplicontyper-versions", (_event): AmpliconTyperVersions => {
+    return {
+      ampliconTyperGUI: ampliconTyperGUIVersion
+    };
+  });
+
+  /**
+   * Display a native save file dialog and return selection to renderer
+   */
+  ipcMain.handle("show-save-file-dialog", async (_event, options: SaveFileDialogOptions) => {
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: options.title,
+      defaultPath: options.defaultPath,
+      properties: ["createDirectory", "showOverwriteConfirmation"],
+      filters: options.filters || []
+    });
+    return !result.canceled && result.filePath ? result.filePath : null;
+  });
+
+  /**
+   * Display a native open file dialog and return selection to renderer
+   */
+  ipcMain.handle("show-open-file-dialog", async (_event, options: OpenFileDialogOptions) => {
+    const openType = options.selectFolder ? "openDirectory" : "openFile";
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: options.title,
+      defaultPath: options.defaultPath,
+      properties: [openType],
+      filters: options.filters || []
+    });
+    return result.filePaths.length ? result.filePaths[0] : null;
+  });
+
+  /**
+   * Handles request from renderer to run AmpliconTyper and stream logs back to the main window
+   */
+  ipcMain.handle("run-amplicontyper", async (_event, options: AmpliconTyperRunOptions) => {
+    const writable = new Writable({
+      write(chunk, _, callback) {
+        // Send each chunk to the renderer
+        mainWindow.webContents.send("stream-chunk", chunk);
+        callback();
+      },
+      final(callback) {
+        mainWindow.webContents.send("stream-end");
+        callback();
+      }
     });
 
-    /**
-     * Display a native save file dialog and return selection to renderer
-     */
-    ipcMain.handle(
-        "show-save-file-dialog",
-        async (_event, options: SaveFileDialogOptions) => {
-            const result = await dialog.showSaveDialog(mainWindow, {
-                title: options.title,
-                defaultPath: options.defaultPath,
-                properties: [
-                    "createDirectory", "showOverwriteConfirmation"
-                ],
-                filters: options.filters || [],
-            });
-            return (!result.canceled && result.filePath) ? result.filePath : null;
-        },
-    );
+    try {
+      await runner.runAmpliconTyper(options, writable);
+      mainWindow.webContents.send("success");
+    } catch (e) {
+      mainWindow.webContents.send("error", "Run error", (e as Error).message);
+    }
+  });
 
-    /**
-     * Display a native open file dialog and return selection to renderer
-     */
-    ipcMain.handle(
-        "show-open-file-dialog",
-        async (_event, options: OpenFileDialogOptions) => {
-            const openType = options.selectFolder ? "openDirectory" : "openFile";
-            const result = await dialog.showOpenDialog(mainWindow, {
-                title: options.title,
-                defaultPath: options.defaultPath,
-                properties: [openType],
-                filters: options.filters || [],
-            });
-            return result.filePaths.length ? result.filePaths[0] : null;
-        },
-    );
-
-    /**
-     * Handles request from renderer to run AmpliconTyper and stream logs back to the main window
-     */
-    ipcMain.handle("run-amplicontyper", async (_event, options: AmpliconTyperRunOptions) => {
-        const writable = new Writable({
-            write(chunk, _, callback) {
-                // Send each chunk to the renderer
-                mainWindow.webContents.send("stream-chunk", chunk);
-                callback();
-            },
-            final(callback) {
-                mainWindow.webContents.send("stream-end");
-                callback();
-            },
-        });
-
-        try {
-            await runner
-                .runAmpliconTyper(options, writable);
-            mainWindow.webContents.send("success");
-
-        } catch(e) {
-            mainWindow.webContents.send(
-                "error",
-                "Run error",
-                (e as Error).message,
-            );
-        }
-    });
-
-    ipcMain.handle(
-        "open-run-report",
-        async (_event, reportFilePath: string) => {
-            // Convert file path to file:// url
-            const fileUrl = `file://${reportFilePath}`;
-            await shell.openExternal(fileUrl);
-        },
-    );
+  ipcMain.handle("open-run-report", async (_event, reportFilePath: string) => {
+    // Convert file path to file:// url
+    // TODO: support Windows paths
+    const fileUrl = `file://${reportFilePath}`;
+    await shell.openExternal(fileUrl);
+  });
 }
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
-    // Set app user model id for windows
-    electronApp.setAppUserModelId("com.electron");
+  // Set app user model id for windows
+  electronApp.setAppUserModelId("com.electron");
 
     let resourcesPath: string | undefined;
     if (app.isPackaged) {
@@ -198,7 +183,7 @@ app.whenReady().then(async () => {
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
 app.on("window-all-closed", () => {
-    if (process.platform !== "darwin") {
-        app.quit();
-    }
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
 });
