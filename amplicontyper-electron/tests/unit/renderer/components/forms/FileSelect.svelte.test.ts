@@ -30,6 +30,8 @@ describe("FileSelect", () => {
     } as any);
     await expectChooseFolder();
     expect(screen.getByText("/default")).toBeVisible();
+    // No clear button if allowClear not set
+    expect(screen.queryByLabelText("Clear value")).toBeNull();
   });
 
   test("renders as expected for file select", async () => {
@@ -126,5 +128,24 @@ describe("FileSelect", () => {
 
     expect(mockOnChange).not.toHaveBeenCalled();
     expect(screen.getByText("/default/report.html")).toBeVisible();
+  });
+
+  test("clear button clears value", async () => {
+    render(FileSelect, {
+      props: {
+        selectFolder: true,
+        save: false,
+        filters: [],
+        value: "/default",
+        allowClear: true,
+        onchange: mockOnChange
+      }
+    } as any);
+    await expectChooseFolder();
+    expect(screen.getByText("/default")).toBeVisible();
+    const clearBtn = screen.getByLabelText("Clear value");
+    await user.click(clearBtn);
+    expect(mockOnChange).toHaveBeenCalledWith("");
+    expect(screen.queryByText("/default")).toBeNull();
   });
 });
