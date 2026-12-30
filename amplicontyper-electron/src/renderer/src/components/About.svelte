@@ -17,8 +17,6 @@
 </script>
 <!-- TODO:
  AT version
- Check grant
- Check org
 -->
 
 <div class="container mx-auto">
@@ -49,7 +47,7 @@
       {/each}
     </p>
     <p>
-      AmpliconTyper is developed by Anton Spader.
+      AmpliconTyper is developed by Anton Spade of London School of Hygiene & Tropical Medicine.
     </p>
     <p>  
       AmpliconTyperGUI is developed by the RESIDE team at the Department of Infectious Disease Epidemiology at Imperial College London. 
