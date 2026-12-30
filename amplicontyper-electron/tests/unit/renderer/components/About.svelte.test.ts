@@ -9,8 +9,12 @@ describe("About", () => {
     } as any;
     render(About);
     expect(screen.getByText("About AmpliconTyper")).toBeVisible();
-    expect(screen.getByRole("link", {name: "AmpliconTyper"})).toHaveAttribute("href", "https://github.com/AntonS-bio/AmpliconTyper");
-    expect(screen.getByRole("link", {name: "AmpliconTyperGUI"})).toHaveAttribute("href", "https://github.com/AntonS-bio/AmpliconTyper");
+    expect(
+      screen.getByRole("link", { name: "GitHub repository for AmpliconTyper" })
+    ).toHaveAttribute("href", "https://github.com/AntonS-bio/AmpliconTyper");
+    expect(
+      screen.getByRole("link", { name: "GitHub repository for AmpliconTyperGUI" })
+    ).toHaveAttribute("href", "https://github.com/epic-ic/AmpliconTyperGUI");
     await waitFor(() => {
       expect(screen.getByText("AmpliconTyperGUI v0.1.0-test")).toBeVisible();
     });
