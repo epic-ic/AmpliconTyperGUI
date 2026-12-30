@@ -204,6 +204,7 @@
         save={false}
         selectFolder={false}
         filters={[{ name: "Metadata Files", extensions: ["tsv", "csv", "txt"] }]}
+        allowClear={true}
         onchange={() => onChange(true)}
         bind:value={runParameters.metadataFile!.filePath}
       ></FileSelect>

@@ -2,6 +2,7 @@ import { describe, expect, test, beforeEach, vi } from "vitest";
 import { screen, render } from "@testing-library/svelte";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import FileSelect from "../../../../../src/renderer/src/components/forms/FileSelect.svelte";
+import TestFileSelect from "./TestFileSelect.svelte";
 
 const expectChooseFolder = async (): Promise<void> => {
   expect(screen.getByText("Choose folder")).toBeVisible();
@@ -30,6 +31,8 @@ describe("FileSelect", () => {
     } as any);
     await expectChooseFolder();
     expect(screen.getByText("/default")).toBeVisible();
+    // No clear button if allowClear not set
+    expect(screen.queryByLabelText("Clear value")).toBeNull();
   });
 
   test("renders as expected for file select", async () => {
@@ -126,5 +129,26 @@ describe("FileSelect", () => {
 
     expect(mockOnChange).not.toHaveBeenCalled();
     expect(screen.getByText("/default/report.html")).toBeVisible();
+  });
+
+  test("clear button clears value", async () => {
+    render(TestFileSelect, {
+      props: {
+        selectFolder: true,
+        save: false,
+        filters: [],
+        value: "/default",
+        allowClear: true,
+        onchange: mockOnChange
+      }
+    } as any);
+    await expectChooseFolder();
+    expect(screen.getByText("/default")).toBeVisible();
+    const clearBtn = screen.getByLabelText("Clear value");
+    await user.click(clearBtn);
+    expect(mockOnChange).toHaveBeenCalled();
+    expect(screen.queryByText("/default")).toBeNull();
+    // Clear button is hidden when value is empty
+    expect(screen.queryByLabelText("Clear value")).toBeNull();
   });
 });

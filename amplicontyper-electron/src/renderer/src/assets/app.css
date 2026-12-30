@@ -201,6 +201,10 @@
   }
 }
 
+button {
+  cursor: pointer;
+}
+
 .nav {
   height: 3.5rem;
 }
