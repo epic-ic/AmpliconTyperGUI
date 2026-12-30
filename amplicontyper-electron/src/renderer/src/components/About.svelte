@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import githubLogo from "../assets/github-logo.svg";
+  import githubLogo from "../assets/github-logo.svg?url";
   import type { AmpliconTyperVersions } from "../../../shared/types";
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
 
@@ -39,18 +39,16 @@
         href="https://doi.org/10.1099/mgen.0.001421">10.1101/2025.01.30.635642</a
       >
     </p>
-    <p>
-      This is open-source software.
-      {#each githubRepos as repo (repo.name)}
-        <div class="flex space-x-2 mt-1">
-          <img class="w-[24px]" src={githubLogo} alt="GitHub logo" />
-          <!-- eslint-disable svelte/no-navigation-without-resolve -->
-          <a target="_blank" class="text-blue-600" href={repo.url}
-            >GitHub repository for {repo.name}</a
-          >
-        </div>
-      {/each}
-    </p>
+    <p>This is open-source software.</p>
+    {#each githubRepos as repo (repo.name)}
+      <div class="flex space-x-2 mt-1">
+        <img class="w-[24px]" src={githubLogo} alt="GitHub logo" />
+        <!-- eslint-disable svelte/no-navigation-without-resolve -->
+        <a target="_blank" class="text-blue-600" href={repo.url}
+          >GitHub repository for {repo.name}</a
+        >
+      </div>
+    {/each}
     <p>
       AmpliconTyper is developed by Anton Spadar of London School of Hygiene & Tropical Medicine.
     </p>
