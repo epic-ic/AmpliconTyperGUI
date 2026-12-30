@@ -15,14 +15,6 @@
 </script>
 
 <Tooltip.Provider>
-  <FileSelect
-    {title}
-    {id}
-    {save}
-    {selectFolder}
-    {filters}
-    {allowClear}
-    {onchange}
-    {value}
+  <FileSelect {title} {id} {save} {selectFolder} {filters} {allowClear} {onchange} {value}
   ></FileSelect>
 </Tooltip.Provider>
