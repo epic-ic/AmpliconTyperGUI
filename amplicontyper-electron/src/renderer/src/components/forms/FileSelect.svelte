@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/shadcn/ui/button";
+  import * as Tooltip from "$lib/shadcn/ui/tooltip";
   import { X } from "@lucide/svelte";
   import type { FileDialogFilters } from "../../../../shared/types";
 
@@ -23,10 +24,10 @@
     value: string;
   } = $props();
 
-  const updateValue = (newValue: string) => {
+  const updateValue = (newValue: string): void => {
     value = newValue;
     if (onchange) {
-      onchange(value);
+      onchange();
     }
   };
 
@@ -66,7 +67,15 @@
     {#if allowClear && value}
       <Tooltip.Root>
         <Tooltip.Trigger class="float-right ml-2">
-          <Button variant="ghost" size="xs" class="float-right" onclick={() => {updateValue('')}} aria-label="Clear value">
+          <Button
+            variant="ghost"
+            size="xs"
+            class="float-right"
+            onclick={() => {
+              updateValue("");
+            }}
+            aria-label="Clear value"
+          >
             <X strokeWidth={3}></X>
           </Button>
         </Tooltip.Trigger>

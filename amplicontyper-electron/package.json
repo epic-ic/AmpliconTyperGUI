@@ -57,7 +57,7 @@
     "ansi-parser": "^3.2.11",
     "bits-ui": "^2.22.0",
     "clsx": "^2.1.1",
-    "electron": "^45.5.0",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "eslint": "^9.39.1",

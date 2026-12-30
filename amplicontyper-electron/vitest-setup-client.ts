@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import "@testing-library/svelte/vitest";
@@ -26,5 +27,13 @@ if (typeof window !== "undefined") {
   window.HTMLElement.prototype.releasePointerCapture = vi.fn();
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
 }
+
+class ResizeObserverMock {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+globalThis.ResizeObserver = ResizeObserverMock as typeof ResizeObserver;
 
 // add more mocks here if you need them

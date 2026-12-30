@@ -2,6 +2,7 @@ import { describe, expect, test, beforeEach, vi } from "vitest";
 import { screen, render } from "@testing-library/svelte";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import FileSelect from "../../../../../src/renderer/src/components/forms/FileSelect.svelte";
+import TestFileSelect from "./TestFileSelect.svelte";
 
 const expectChooseFolder = async (): Promise<void> => {
   expect(screen.getByText("Choose folder")).toBeVisible();
@@ -131,7 +132,7 @@ describe("FileSelect", () => {
   });
 
   test("clear button clears value", async () => {
-    render(FileSelect, {
+    render(TestFileSelect, {
       props: {
         selectFolder: true,
         save: false,
@@ -145,7 +146,9 @@ describe("FileSelect", () => {
     expect(screen.getByText("/default")).toBeVisible();
     const clearBtn = screen.getByLabelText("Clear value");
     await user.click(clearBtn);
-    expect(mockOnChange).toHaveBeenCalledWith("");
+    expect(mockOnChange).toHaveBeenCalled();
     expect(screen.queryByText("/default")).toBeNull();
+    // Clear button is hidden when value is empty
+    expect(screen.queryByLabelText("Clear value")).toBeNull();
   });
 });

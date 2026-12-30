@@ -255,6 +255,10 @@ describe("RunParameters", () => {
       expect(appState.availableMetadataColumns.length).toBe(2);
     });
 
+    // Metadata file should now be clearable
+    const mfileContainer = screen.getByTestId("metadata-file-field-container");
+    expect(within(mfileContainer).getByLabelText("Clear value")).toBeVisible();
+
     // select description column
     await user.click(descriptionColSelect);
     expect(screen.queryByText("TestSample")).not.toBeNull();
