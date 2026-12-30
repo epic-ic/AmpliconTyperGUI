@@ -1,4 +1,8 @@
-import type { AmpliconTyperRunParameters, AmpliconTyperVersions } from "../../../shared/types";
+import type {
+  AmpliconTyperRunParameters,
+  AmpliconTyperSettings,
+  AmpliconTyperVersions
+} from "../../../shared/types";
 
 export interface AmpliconTyperError {
   message: string;
@@ -62,13 +66,16 @@ export class AmpliconTyperAPI {
     this.#log.push(`\x1b[1;31m${error}`);
   }
 
-  async runAmpliconTyper(parameters: AmpliconTyperRunParameters): Promise<void> {
+  async runAmpliconTyper(
+    parameters: AmpliconTyperRunParameters,
+    settings: AmpliconTyperSettings
+  ): Promise<void> {
     if (this.#running) {
       throw new Error("AmpliconTyper is already running");
     }
     this.#log = [];
     this.#running = true;
-    await window.api.runAmpliconTyper({ parameters, settings: {} });
+    await window.api.runAmpliconTyper({ parameters, settings });
   }
 
   clearRun(): void {

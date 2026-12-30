@@ -16,7 +16,7 @@ export class AmpliconTyperRunner {
     options: AmpliconTyperRunOptions,
     outputStream: NodeJS.WritableStream = process.stdout
   ): Promise<void> {
-    const { parameters } = options;
+    const { parameters, settings } = options;
 
     // common args
     const args = [
@@ -26,7 +26,13 @@ export class AmpliconTyperRunner {
       "-m",
       parameters.modelFile,
       "-o",
-      parameters.outputReportFile
+      parameters.outputReportFile,
+      "--cpus",
+      settings.cpus.toString(),
+      "--max_soft_clip",
+      settings.maxSoftClip.toString(),
+      "--max_read_len_diff",
+      settings.maxReadLengthDifference.toString()
     ];
 
     if (parameters.metadataFile?.filePath) {

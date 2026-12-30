@@ -7,12 +7,15 @@ import { type AmpliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
 import { mockAmpliconTyperAPI } from "../../MockAmpliconTyperAPI.svelte";
 import {
   defaultRunParameters,
+  defaultSettings,
   runParameters,
   appState
 } from "../../../../../src/renderer/src/lib/store.svelte";
 
 describe("RunParameters", () => {
   const user = userEvent.setup();
+
+  const settings = defaultSettings();
 
   let mockAPI: AmpliconTyperAPI;
 
@@ -205,14 +208,17 @@ describe("RunParameters", () => {
     await user.click(getOutputReportFileInput());
     await user.click(getRunButton());
     expect(mockAPI.runAmpliconTyper).toHaveBeenCalledOnce();
-    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
-      ...defaultRunParameters(),
-      sampleFileType: "FASTQ",
-      fastqDir: "/test/fastq",
-      modelFile: "/test/model.pkl",
-      outputBamDir: "/test/outputBAM",
-      outputReportFile: "/test/output.html"
-    });
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith(
+      {
+        ...defaultRunParameters(),
+        sampleFileType: "FASTQ",
+        fastqDir: "/test/fastq",
+        modelFile: "/test/model.pkl",
+        outputBamDir: "/test/outputBAM",
+        outputReportFile: "/test/output.html"
+      },
+      settings
+    );
   });
 
   test("submits run if form is validly completed for BAM", async () => {
@@ -223,13 +229,16 @@ describe("RunParameters", () => {
     await user.click(getOutputReportFileInput());
     await user.click(getRunButton());
     await expect(mockAPI.runAmpliconTyper).toHaveBeenCalledOnce();
-    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
-      ...defaultRunParameters(),
-      sampleFileType: "BAM",
-      bamLoc: "/test/bams",
-      modelFile: "/test/model.pkl",
-      outputReportFile: "/test/output.html"
-    });
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith(
+      {
+        ...defaultRunParameters(),
+        sampleFileType: "BAM",
+        bamLoc: "/test/bams",
+        modelFile: "/test/model.pkl",
+        outputReportFile: "/test/output.html"
+      },
+      settings
+    );
   });
 
   const metadataFileContent = "TestSample\tTestDescription\nsample1\tdescription1";
@@ -273,19 +282,22 @@ describe("RunParameters", () => {
 
     await user.click(getRunButton());
     expect(mockAPI.runAmpliconTyper).toHaveBeenCalledOnce();
-    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
-      ...defaultRunParameters(),
-      sampleFileType: "FASTQ",
-      fastqDir: "/test/fastq",
-      modelFile: "/test/model.pkl",
-      outputBamDir: "/test/outputBAM",
-      outputReportFile: "/test/output.html",
-      metadataFile: {
-        filePath: "/test/metadata.tsv",
-        delimiter: "\t",
-        descriptionColumn: "TestDescription"
-      }
-    });
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith(
+      {
+        ...defaultRunParameters(),
+        sampleFileType: "FASTQ",
+        fastqDir: "/test/fastq",
+        modelFile: "/test/model.pkl",
+        outputBamDir: "/test/outputBAM",
+        outputReportFile: "/test/output.html",
+        metadataFile: {
+          filePath: "/test/metadata.tsv",
+          delimiter: "\t",
+          descriptionColumn: "TestDescription"
+        }
+      },
+      settings
+    );
   });
 
   test("validly completes with metadata file and non-default delimiter", async () => {
@@ -332,18 +344,21 @@ describe("RunParameters", () => {
     });
 
     await user.click(getRunButton());
-    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith({
-      ...defaultRunParameters(),
-      sampleFileType: "BAM",
-      bamLoc: "/test/bams",
-      modelFile: "/test/model.pkl",
-      outputReportFile: "/test/output.html",
-      metadataFile: {
-        filePath: "/test/metadata.tsv",
-        delimiter: ",",
-        descriptionColumn: "TestDescription"
-      }
-    });
+    expect(mockAPI.runAmpliconTyper).toHaveBeenCalledWith(
+      {
+        ...defaultRunParameters(),
+        sampleFileType: "BAM",
+        bamLoc: "/test/bams",
+        modelFile: "/test/model.pkl",
+        outputReportFile: "/test/output.html",
+        metadataFile: {
+          filePath: "/test/metadata.tsv",
+          delimiter: ",",
+          descriptionColumn: "TestDescription"
+        }
+      },
+      settings
+    );
   });
 
   test("metadata file validation error displayed before first submit", async () => {

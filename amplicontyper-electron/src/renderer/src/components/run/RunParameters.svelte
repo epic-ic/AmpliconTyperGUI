@@ -6,7 +6,7 @@
   import * as RadioGroup from "$lib/shadcn/ui/radio-group";
   import * as Select from "$lib/shadcn/ui/select";
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
-  import { appState, runParameters } from "$lib/store.svelte";
+  import { appState, runParameters, settings } from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
   import { runParametersSchema } from "./RunFormSchema";
   import { type AmpliconTyperRunParameters, SampleFileType } from "../../../../shared/types";
@@ -111,7 +111,7 @@
     const parameters = $state.snapshot(runParameters) as AmpliconTyperRunParameters;
     const valid = await validate(parameters);
     if (valid) {
-      await ampliconTyperAPI.runAmpliconTyper(parameters);
+      await ampliconTyperAPI.runAmpliconTyper(parameters, $state.snapshot(settings));
     }
   }
 
