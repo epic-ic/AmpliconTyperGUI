@@ -7,3 +7,5 @@ export type RunParametersForm = Omit<BAMRunParameters, "sampleFileType"> &
   Omit<FASTQRunParameters, "sampleFileType"> & {
     sampleFileType: SampleFileType;
   };
+
+export type ErrorProperties = Record<string, { errors?: string[]; properties?: ErrorProperties }>;

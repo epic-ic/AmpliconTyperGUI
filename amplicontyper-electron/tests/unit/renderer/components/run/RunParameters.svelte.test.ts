@@ -11,7 +11,7 @@ import {
   runParameters,
   appState
 } from "../../../../../src/renderer/src/lib/store.svelte";
-import {expectErrors, expectNoErrors} from "../utils";
+import { expectErrors, expectNoErrors } from "../utils";
 
 describe("RunParameters", () => {
   const user = userEvent.setup();
@@ -105,7 +105,7 @@ describe("RunParameters", () => {
     expect(getOutputReportFileInput()).toHaveAttribute("id", "output-report-file-field");
 
     expect(getRunButton()).toBeVisible();
-    expect(screen.getByRole("button", {name: /More settings/})).toBeVisible();
+    expect(screen.getByRole("button", { name: /More settings/ })).toBeVisible();
   };
 
   test("renders as expected when sample file type is FASTQ", async () => {

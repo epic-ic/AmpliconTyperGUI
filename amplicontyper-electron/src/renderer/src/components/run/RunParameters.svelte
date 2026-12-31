@@ -11,8 +11,7 @@
   import Settings from "./Settings.svelte";
   import { runParametersSchema } from "./RunFormSchema";
   import { type AmpliconTyperRunParameters, SampleFileType } from "../../../../shared/types";
-
-  type ErrorProperties = Record<string, { errors?: string[]; properties?: ErrorProperties }>;
+  import { type ErrorProperties } from "$lib/types";
 
   let errors = $state<ErrorProperties>({});
 

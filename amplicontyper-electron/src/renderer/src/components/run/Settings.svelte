@@ -3,22 +3,23 @@
   import { Button, buttonVariants } from "$lib/shadcn/ui/button";
   import * as Dialog from "$lib/shadcn/ui/dialog";
   import type { AmpliconTyperSettings } from "../../../../shared/types";
-  import {settings} from "../../lib/store.svelte";
+  import { settings } from "../../lib/store.svelte";
   import FormField from "../forms/FormField.svelte";
-  import {Input} from "$lib/shadcn/ui/input";
+  import { Input } from "$lib/shadcn/ui/input";
+  import { type ErrorProperties } from "$lib/types";
 
-  const cpusError = "Value must be between 1 and 4"
+  const cpusError = "Value must be between 1 and 4";
   const positiveValueError = "Value must be at least 1";
   const typeError = "Value must be an integer";
   const settingsSchema = z.object({
-      cpus: z.int(typeError).gte(1, cpusError).lte(4, cpusError),
-      maxSoftClip: z.int(typeError).gte(1, positiveValueError),
-      maxReadLengthDifference: z.int(typeError).gte(1, positiveValueError),
+    cpus: z.int(typeError).gte(1, cpusError).lte(4, cpusError),
+    maxSoftClip: z.int(typeError).gte(1, positiveValueError),
+    maxReadLengthDifference: z.int(typeError).gte(1, positiveValueError)
   });
 
   let open = $state(false);
   let draftSettings = $state<AmpliconTyperSettings | null>(null);
-  let errors = $state({});
+  let errors = $state<ErrorProperties>({});
 
   const onOpenChange = (open: boolean): void => {
     if (open) {
@@ -39,24 +40,23 @@
     const result = settingsSchema.safeParse(draftSettings);
     if (result.success) {
       errors = {};
-    }
-    else {
+    } else {
       errors = z.treeifyError(result.error).properties || {};
     }
     return result.success;
   };
 
   const onChange = (): void => {
-      validate();
+    validate();
   };
 
   const onSubmit = (): void => {
     if (validate()) {
-        // Form is valid so write settings back to the store
-        Object.entries(draftSettings!).forEach(([key, value]) => {
-          settings[key] = value;
-        });
-        open = false;
+      // Form is valid so write settings back to the store
+      Object.entries(draftSettings!).forEach(([key, value]) => {
+        settings[key as keyof AmpliconTyperSettings] = value;
+      });
+      open = false;
     }
   };
 
@@ -80,61 +80,59 @@
   <Dialog.Trigger type="button" class={`${buttonVariants({ variant: "outline" })} mt-2`}>
     More settings...
   </Dialog.Trigger>
-  <Dialog.Content class="sm:max-w-sm" interactOutsideBehavior="ignore" onOpenAutoFocus={onOpenAutoFocus}>
+  <Dialog.Content class="sm:max-w-sm" interactOutsideBehavior="ignore" {onOpenAutoFocus}>
     <Dialog.Header>
       <Dialog.Title class="font-bold">More settings</Dialog.Title>
-      <Dialog.Description>
-        These settings are persisted between runs.
-      </Dialog.Description>
+      <Dialog.Description>These settings are persisted between runs.</Dialog.Description>
     </Dialog.Header>
-      <FormField
-              label={labels.cpus.label}
-              help={labels.cpus.help}
-              error={errors.cpus?.errors}
-              labelFor="cpus-field"
-      >
-        <Input
-                id="cpus-field"
-                type="number"
-                min="1"
-                max="4"
-                onchange={onChange}
-                bind:value={draftSettings.cpus}
-        ></Input>
-      </FormField>
-      <FormField
-              label={labels.maxSoftClip.label}
-              help={labels.maxSoftClip.help}
-              error={errors.maxSoftClip?.errors}
-              labelFor="max-soft-clip-field"
-      >
-        <Input
-                id="max-soft-clip-field"
-                type="number"
-                min="1"
-                onchange={onChange}
-                bind:value={draftSettings.maxSoftClip}
-        ></Input>
-      </FormField>
-      <FormField
-              label={labels.maxReadLengthDifference.label}
-              help={labels.maxReadLengthDifference.help}
-              error={errors.maxReadLengthDifference?.errors}
-              labelFor="max-read-length-diff-field"
-      >
-        <Input
-                id="max-read-length-diff-field"
-                type="number"
-                min="1"
-                onchange={onChange}
-                bind:value={draftSettings.maxReadLengthDifference}
-        ></Input>
-      </FormField>
-      <Dialog.Footer>
-        <Button onclick={onSubmit}>OK</Button>
-        <Dialog.Close type="button" class={buttonVariants({ variant: "outline" })}>
-          Cancel
-        </Dialog.Close>
-      </Dialog.Footer>
+    <FormField
+      label={labels.cpus.label}
+      help={labels.cpus.help}
+      error={errors.cpus?.errors}
+      labelFor="cpus-field"
+    >
+      <Input
+        id="cpus-field"
+        type="number"
+        min="1"
+        max="4"
+        onchange={onChange}
+        bind:value={draftSettings!.cpus}
+      ></Input>
+    </FormField>
+    <FormField
+      label={labels.maxSoftClip.label}
+      help={labels.maxSoftClip.help}
+      error={errors.maxSoftClip?.errors}
+      labelFor="max-soft-clip-field"
+    >
+      <Input
+        id="max-soft-clip-field"
+        type="number"
+        min="1"
+        onchange={onChange}
+        bind:value={draftSettings!.maxSoftClip}
+      ></Input>
+    </FormField>
+    <FormField
+      label={labels.maxReadLengthDifference.label}
+      help={labels.maxReadLengthDifference.help}
+      error={errors.maxReadLengthDifference?.errors}
+      labelFor="max-read-length-diff-field"
+    >
+      <Input
+        id="max-read-length-diff-field"
+        type="number"
+        min="1"
+        onchange={onChange}
+        bind:value={draftSettings!.maxReadLengthDifference}
+      ></Input>
+    </FormField>
+    <Dialog.Footer>
+      <Button onclick={onSubmit}>OK</Button>
+      <Dialog.Close type="button" class={buttonVariants({ variant: "outline" })}>
+        Cancel
+      </Dialog.Close>
+    </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
