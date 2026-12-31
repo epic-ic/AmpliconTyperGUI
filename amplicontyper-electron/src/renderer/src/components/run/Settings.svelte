@@ -26,6 +26,12 @@
     }
   };
 
+  const onOpenAutoFocus = (e) => {
+    // On open, prevent focus going to the first
+    // help icon and opening the tooltip unnecessarily
+    e.preventDefault();
+  };
+
   const validate = (): boolean => {
     const result = settingsSchema.safeParse(draftSettings);
     if (result.success) {
@@ -68,12 +74,15 @@
 </script>
 
 <Dialog.Root bind:open {onOpenChange}>
-  <Dialog.Trigger type="button" class={buttonVariants({ variant: "link" })}>
+  <Dialog.Trigger type="button" class={`${buttonVariants({ variant: "outline" })} mt-2`}>
     More settings...
   </Dialog.Trigger>
-  <Dialog.Content class="sm:max-w-sm">
+  <Dialog.Content class="sm:max-w-sm" interactOutsideBehavior="ignore" onOpenAutoFocus={onOpenAutoFocus}>
     <Dialog.Header>
-      <Dialog.Title>More settings</Dialog.Title>
+      <Dialog.Title class="font-bold">More settings</Dialog.Title>
+      <Dialog.Description>
+        These settings are persisted between runs.
+      </Dialog.Description>
     </Dialog.Header>
       <FormField
               label={labels.cpus.label}
