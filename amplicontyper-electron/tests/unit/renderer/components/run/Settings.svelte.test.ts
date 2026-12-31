@@ -1,6 +1,6 @@
-import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor, within } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import RunRelatedComponentInTestContext from "./RunRelatedComponentInTestContext.svelte";
 import {
     defaultSettings,
@@ -25,30 +25,30 @@ describe("Settings", () => {
         });
     };
 
-    const openDialog = async () => {
+    const openDialog = async (): Promise<void> => {
         const trigger = screen.getByRole("button", {name: "More settings..."});
         await user.click(trigger);
     };
 
-    const getCPUsInput = () => screen.getByLabelText("CPUs");
-    const getMaxSoftClipInput = () => screen.getByLabelText("Max soft clip");
-    const getMaxReadLengthDifferenceInput = () => screen.getByLabelText("Max read length difference");
-    const getOKButton = () => screen.getByRole("button", {name: "OK"});
-    const getCancelButton = () => screen.getByRole("button", {name: "Cancel"});
+    const getCPUsInput = (): HTMLElement => screen.getByLabelText("CPUs");
+    const getMaxSoftClipInput = (): HTMLElement => screen.getByLabelText("Max soft clip");
+    const getMaxReadLengthDifferenceInput = (): HTMLElement => screen.getByLabelText("Max read length difference");
+    const getOKButton = (): HTMLElement => screen.getByRole("button", {name: "OK"});
+    const getCancelButton = (): HTMLElement => screen.getByRole("button", {name: "Cancel"});
 
-    const expectDefaultSettings = () => {
+    const expectDefaultSettings = (): void => {
         expect(settings.cpus).toBe(1);
         expect(settings.maxSoftClip).toBe(10000);
         expect(settings.maxReadLengthDifference).toBe(20);
     };
 
-    const setInputValue = async (input: HTMLElement, value: number) => {
+    const setInputValue = async (input: HTMLElement, value: number): Promise<void> => {
         await user.clear(input)
         // Add tab to blur the input
         await user.type(input, `${value}[Tab]`);
     };
 
-    const expectDialogIsClosed = () => {
+    const expectDialogIsClosed = (): void => {
         expect(screen.queryByLabelText("CPUs")).toBeNull();
         expect(screen.queryByRole("button", {name: "OK"})).toBeNull();
     };

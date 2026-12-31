@@ -20,7 +20,7 @@
   let draftSettings = $state<AmpliconTyperSettings | null>(null);
   let errors = $state({});
 
-  const onOpenChange = (open) => {
+  const onOpenChange = (open: boolean): void => {
     if (open) {
       // Make a copy of the store's settings to edit in the dialog
       // and only save back to store on submit
@@ -29,7 +29,7 @@
     }
   };
 
-  const onOpenAutoFocus = (e) => {
+  const onOpenAutoFocus = (e: Event): void => {
     // On open, prevent focus going to the first
     // help icon and opening the tooltip unnecessarily
     e.preventDefault();
@@ -46,11 +46,11 @@
     return result.success;
   };
 
-  const onChange = () => {
+  const onChange = (): void => {
       validate();
   };
 
-  const onSubmit = () => {
+  const onSubmit = (): void => {
     if (validate()) {
         // Form is valid so write settings back to the store
         Object.entries(draftSettings!).forEach(([key, value]) => {
