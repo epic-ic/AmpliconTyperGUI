@@ -8,6 +8,7 @@
   import { ampliconTyperAPI } from "$lib/ampliconTyperAPI.svelte";
   import { appState, runParameters, settings } from "$lib/store.svelte";
   import FileSelect from "../forms/FileSelect.svelte";
+  import Settings from "./Settings.svelte";
   import { runParametersSchema } from "./RunFormSchema";
   import { type AmpliconTyperRunParameters, SampleFileType } from "../../../../shared/types";
 
@@ -295,5 +296,6 @@
       </FormField>
     {/if}
   </div>
+  <Settings></Settings>
   <Button class="action float-end mt-2" onclick={onSubmit} data-testid="run">Start run</Button>
 </form>

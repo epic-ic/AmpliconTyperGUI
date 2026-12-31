@@ -35,7 +35,6 @@ export interface FASTQRunParameters extends BaseRunParameters {
 export type AmpliconTyperRunParameters = BAMRunParameters | FASTQRunParameters;
 
 export interface AmpliconTyperSettings {
-  // TODO: These settings change more rarely than the run parameters
   cpus: number;
   maxSoftClip: number;
   maxReadLengthDifference: number;
