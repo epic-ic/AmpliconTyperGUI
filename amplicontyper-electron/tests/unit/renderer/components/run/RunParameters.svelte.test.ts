@@ -105,6 +105,7 @@ describe("RunParameters", () => {
     expect(getOutputReportFileInput()).toHaveAttribute("id", "output-report-file-field");
 
     expect(getRunButton()).toBeVisible();
+    expect(screen.getByRole("button", {name: /More settings/})).toBeVisible();
   };
 
   test("renders as expected when sample file type is FASTQ", async () => {
