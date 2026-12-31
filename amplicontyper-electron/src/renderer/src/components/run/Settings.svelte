@@ -32,9 +32,7 @@
       errors = {};
     }
     else {
-      console.log("parse failed");
       errors = z.treeifyError(result.error).properties || {};
-      console.log(JSON.stringify(errors))
     }
     return result.success;
   };
@@ -46,7 +44,6 @@
   const onSubmit = () => {
     if (validate()) {
         // Form is valid so write settings back to the store
-        // TODO: not being saved!
         Object.entries(draftSettings!).forEach(([key, value]) => {
           settings[key] = value;
         });
@@ -78,7 +75,6 @@
     <Dialog.Header>
       <Dialog.Title>More settings</Dialog.Title>
     </Dialog.Header>
-    <form onsubmit={onSubmit}>
       <FormField
               label={labels.cpus.label}
               help={labels.cpus.help}
@@ -123,11 +119,10 @@
         ></Input>
       </FormField>
       <Dialog.Footer>
-        <Button type="submit">OK</Button>
+        <Button onclick={onSubmit}>OK</Button>
         <Dialog.Close type="button" class={buttonVariants({ variant: "outline" })}>
           Cancel
         </Dialog.Close>
       </Dialog.Footer>
-    </form>
   </Dialog.Content>
 </Dialog.Root>
