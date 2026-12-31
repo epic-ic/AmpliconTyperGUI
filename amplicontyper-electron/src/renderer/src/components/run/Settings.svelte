@@ -7,10 +7,13 @@
   import FormField from "../forms/FormField.svelte";
   import {Input} from "$lib/shadcn/ui/input";
 
+  const cpusError = "Value must be between 1 and 4"
+  const positiveValueError = "Value must be at least 1";
+  const typeError = "Value must be an integer";
   const settingsSchema = z.object({
-      cpus: z.number().gte(1).lte(4),
-      maxSoftClip: z.number().gte(1),
-      maxReadLengthDifference: z.number().gte(1),
+      cpus: z.int(typeError).gte(1, cpusError).lte(4, cpusError),
+      maxSoftClip: z.int(typeError).gte(1, positiveValueError),
+      maxReadLengthDifference: z.int(typeError).gte(1, positiveValueError),
   });
 
   let open = $state(false);
@@ -88,10 +91,10 @@
               label={labels.cpus.label}
               help={labels.cpus.help}
               error={errors.cpus?.errors}
-              labelFor="cpu-field"
+              labelFor="cpus-field"
       >
         <Input
-                id="cpu-field"
+                id="cpus-field"
                 type="number"
                 min="1"
                 max="4"

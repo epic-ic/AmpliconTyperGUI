@@ -11,6 +11,7 @@ import {
   runParameters,
   appState
 } from "../../../../../src/renderer/src/lib/store.svelte";
+import {expectErrors, expectNoErrors} from "../utils";
 
 describe("RunParameters", () => {
   const user = userEvent.setup();
@@ -90,22 +91,6 @@ describe("RunParameters", () => {
     screen.getByLabelText("Metadata file delimiter");
   const getDescriptionColumnSelect = (): HTMLElement => screen.getByLabelText("Description column");
   const getRunButton = (): HTMLElement => screen.getByTestId("run");
-
-  const expectNoErrors = (container: HTMLElement): void =>
-    expect(container.querySelectorAll(".field-error")).toHaveLength(0);
-  const expectErrors = (
-    container: HTMLElement,
-    errorFields: { field: string; error?: string }[]
-  ): void => {
-    errorFields.forEach(({ field, error }) => {
-      const container = screen.getByTestId(`${field}-container`);
-      const errorEl = within(container).getByTestId(`${field}-error`);
-      const expectedError = error || /Required value/;
-      expect(errorEl).toHaveTextContent(expectedError);
-      expect(errorEl).toHaveClass("field-error");
-    });
-    expect(container.querySelectorAll(".field-error")).toHaveLength(errorFields.length);
-  };
 
   const expectCommonElements = async (): Promise<void> => {
     expect(getBAMSampleTypeRadio()).toHaveAttribute("id", "bam");
