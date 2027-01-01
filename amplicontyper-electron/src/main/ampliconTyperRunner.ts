@@ -1,4 +1,4 @@
-import { isWindows } from "./utils";
+import { isWindows, convertPath } from "./utils";
 import { spawn } from "child_process";
 import path from "node:path";
 import { AmpliconTyperRunOptions } from "../shared/types";
@@ -9,7 +9,7 @@ export class AmpliconTyperRunner {
   private readonly exePath: string;
   private readonly internalBinPath: string;
   constructor(exePath: string, internalBinPath: string) {
-    this.exePath = exePath;
+    this.exePath = convertPath(exePath);
     this.internalBinPath = internalBinPath;
   }
 
@@ -23,11 +23,11 @@ export class AmpliconTyperRunner {
       // pyinstaller-built installation which is not running in a conda env
       "--skip_update_check",
       "-b",
-      parameters.bamDir,
+      convertPath(parameters.bamDir),
       "-m",
-      parameters.modelFile,
+      convertPath(parameters.modelFile),
       "-o",
-      parameters.outputReportFile
+      convertPath(parameters.outputReportFile)
     ];
 
     return new Promise((resolve, reject) => {

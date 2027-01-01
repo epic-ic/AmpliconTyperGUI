@@ -16,7 +16,8 @@ export default {
     category: "Utility"
   },
   win: {
-    target: ["nsis"]
+    target: ["nsis"],
+    icon: "resources/icon.png"
   },
   nsis: {
     oneClick: false,
