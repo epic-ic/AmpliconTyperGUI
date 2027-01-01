@@ -17,7 +17,7 @@ export default {
   },
   win: {
     target: ["nsis"],
-    icon: "resources/icon.png",
+    icon: "resources/icon.png"
   },
   nsis: {
     oneClick: false,
