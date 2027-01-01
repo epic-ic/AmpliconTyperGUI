@@ -34,6 +34,7 @@
     // On open, prevent focus going to the first
     // help icon and opening the tooltip unnecessarily
     e.preventDefault();
+    document.getElementById("cpus-field")?.focus();
   };
 
   const validate = (): boolean => {
