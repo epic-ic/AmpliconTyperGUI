@@ -410,11 +410,14 @@ test("can open settings dialog, edit values, see validation error and update set
 
   // Set to invalid values and see errors
   await cpusInput.fill("5");
-  expectErrorMessage(cpusInput, true, "Value must be between 1 and 4");
+  await cpusInput.blur();
+  await expectErrorMessage(cpusInput, true, "Value must be between 1 and 4");
   await maxSoftClipInput.fill("10000.9");
-  expectErrorMessage(maxSoftClipInput, true, "Value must be an integer");
+  await maxSoftClipInput.blur();
+  await expectErrorMessage(maxSoftClipInput, true, "Value must be an integer");
   await maxReadLengthDiffInput.fill("0");
-  expectErrorMessage(maxReadLengthDiffInput, true, "Value must be at least 1");
+  await maxReadLengthDiffInput.blur();
+  await expectErrorMessage(maxReadLengthDiffInput, true, "Value must be at least 1");
 
   // Attempt OK - dialog should remain open
   const okButton = await win.getByRole("button", { name: /OK/ });
@@ -424,11 +427,14 @@ test("can open settings dialog, edit values, see validation error and update set
 
   // Correct values and click OK to close
   await cpusInput.fill("2");
-  expectErrorMessage(cpusInput, false);
+  await cpusInput.blur();
+  await expectErrorMessage(cpusInput, false);
   await maxSoftClipInput.fill("12000");
-  expectErrorMessage(maxSoftClipInput, false);
+  await maxSoftClipInput.blur();
+  await expectErrorMessage(maxSoftClipInput, false);
   await maxReadLengthDiffInput.fill("22");
-  expectErrorMessage(maxReadLengthDiffInput, false);
+  await maxReadLengthDiffInput.blur();
+  await expectErrorMessage(maxReadLengthDiffInput, false);
   await okButton.click();
   await expect(okButton).not.toBeVisible();
 
