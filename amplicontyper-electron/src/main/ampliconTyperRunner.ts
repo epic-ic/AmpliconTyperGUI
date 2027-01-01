@@ -38,6 +38,9 @@ export class AmpliconTyperRunner {
         PATH: `${process.env.PATH}${pathDelimiter}${this.internalBinPath}`
       };
 
+      // TODO: remove this debug
+      outputStream.write(`Exe path is ${this.exePath}`)
+
       let proc;
       if (isWindows()) {
         // On Windows we need to run with WSL
