@@ -1,3 +1,4 @@
+import { isWindows } from "./utils";
 import { spawn } from "child_process";
 import path from "node:path";
 import { AmpliconTyperRunOptions } from "../shared/types";
@@ -37,7 +38,13 @@ export class AmpliconTyperRunner {
         PATH: `${process.env.PATH}${pathDelimiter}${this.internalBinPath}`
       };
 
-      const proc = spawn(this.exePath, args, { env });
+      let proc;
+      if (isWindows()) {
+        // On Windows we need to run with WSL
+        proc = spawn("wsl.exe", [this.exePath, ...args], { env });
+      } else {
+        proc = spawn(this.exePath, args, { env });
+      }
 
       // Pipe both stdout and stderr to the output stream
       proc.stdout.pipe(outputStream, { end: false });

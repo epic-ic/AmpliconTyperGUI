@@ -3,8 +3,11 @@ import { PassThrough } from "node:stream";
 import { expect, test, vi } from "vitest";
 import { AmpliconTyperRunner } from "../../../src/main/ampliconTyperRunner";
 
-const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
-vi.mock("child_process", () => ({ spawn }));
+const { spawn, exec } = vi.hoisted(() => ({
+  spawn: vi.fn(),
+  exec: vi.fn()
+}));
+vi.mock("child_process", () => ({ spawn, exec }));
 
 test("keeps output stream open for late stderr (i.e. even after stdout ends) until the child process closes", async () => {
   const proc = Object.assign(new EventEmitter(), {
