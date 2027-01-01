@@ -10,8 +10,12 @@ const windowsPathToWsl = (windowsPath: string): string => {
   // path so AmpliconTyper can use it.
   // Extract drive letter to first match group
   const match = /^([A-Za-z]):[\/](.)$/.exec(windowsPath);
-  if (!match) throw new Error(`Invalid Windows path: ${windowsPath}`);
-  return /mnt/${match[1].toLowerCase()}/${match[2].replace(/\\/g, '/')};
+  if (!match) {
+    throw new Error(`Invalid Windows path: ${windowsPath}`);
+  }
+  const drive = match[1].toLowerCase();
+  const remainder = match[2].replaceAll("\\", "/");
+  return `/mnt/${drive}/${remainder}`;
 }
 
 export class AmpliconTyperRunner {
