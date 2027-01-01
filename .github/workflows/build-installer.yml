@@ -3,7 +3,7 @@ on:
   release:
     types: [ created ]
   push:
-    branches: [ main, mrc-6979-electron-installer ]
+    branches: [ main, mrc-6979-electron-installer, mrc-7032-windows-installer ]
   pull_request:
     paths:
       - 'amplicontyper-installer/**'
@@ -27,8 +27,20 @@ jobs:
         with:
           name: amplicontyper-dist
           path: ./amplicontyper-installer/dist
-  build-electron-linux-installer:
-    runs-on: ubuntu-latest
+  build-electron-installer:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+        include:
+          - os: ubuntu-latest
+            os_label: linux
+            build_script: build-installer:linux
+            artifact_ext: deb
+          - os: windows-latest
+            os_label: windows
+            build_script: build-installer:win
+            artifact_ext: exe
     needs: build-amplicontyper-installer
     defaults:
       run:
@@ -55,29 +67,29 @@ jobs:
         run: npm ci
       - name: Typescript build
         run: npm run build
-      - name: Build Linux installer
-        run: npm run build-installer:linux
+      - name: Build Electron installer
+        run: npm run ${{ matrix.build_script }}
       - name: Add installers to release (if there is one)
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v1
         with:
           files: |
-            amplicontyper-electron/dist/*.deb
+            amplicontyper-electron/dist/*.${{ matrix.artifact_ext }}
             amplicontyper-electron/dist/*.AppImage
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upload deb artifact (if not a release)
+      - name: Upload main artifact (if not a release)
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
-          name: amplicontyper-gui-linux-deb-installer-${{ github.run_number }}
-          path: amplicontyper-electron/dist/*.deb
+          name: amplicontyper-gui-${{ matrix.os_label }}-${{ matrix.artifact_ext }}-installer-${{ github.run_number }}
+          path: amplicontyper-electron/dist/*.${{ matrix.artifact_ext }}
           retention-days: 10
       - name: Upload AppImage artifact (if not a release)
-        if: github.event_name != 'release'
+        if: github.event_name != 'release' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v7
         with:
-          name: amplicontyper-gui-linux-appimage-installer-${{ github.run_number }}
+          name: amplicontyper-gui-${{ matrix.os_label }}-appimage-installer-${{ github.run_number }}
           path: amplicontyper-electron/dist/*.AppImage
           retention-days: 10
 
