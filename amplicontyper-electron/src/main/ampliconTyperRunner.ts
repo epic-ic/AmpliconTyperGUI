@@ -5,19 +5,6 @@ import { AmpliconTyperRunOptions } from "../shared/types";
 
 const pathDelimiter = path.delimiter;
 
-const windowsPathToWsl = (windowsPath: string): string => {
-  // When running on Windows, convert native Windows path to WSL
-  // path so AmpliconTyper can use it.
-  // Extract drive letter to first match group
-  const match = /^([A-Za-z]):[\/](.)$/.exec(windowsPath);
-  if (!match) {
-    throw new Error(`Invalid Windows path: ${windowsPath}`);
-  }
-  const drive = match[1].toLowerCase();
-  const remainder = match[2].replaceAll("\\", "/");
-  return `/mnt/${drive}/${remainder}`;
-}
-
 export class AmpliconTyperRunner {
   private readonly exePath: string;
   private readonly internalBinPath: string;
