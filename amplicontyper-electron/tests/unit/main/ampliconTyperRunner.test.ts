@@ -3,7 +3,11 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, test, vi, beforeEach } from "vitest";
 import { AmpliconTyperRunner } from "../../../src/main/ampliconTyperRunner";
-import { AmpliconTyperRunParameters, SampleFileType } from "../../../src/shared/types";
+import {
+  AmpliconTyperRunParameters,
+  AmpliconTyperSettings,
+  SampleFileType
+} from "../../../src/shared/types";
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("child_process", () => ({ spawn }));
@@ -19,12 +23,28 @@ describe("AmpliconTyperRunner", () => {
     }
   };
 
-  const settings = {};
+  const settings: AmpliconTyperSettings = {
+    cpus: 1,
+    maxSoftClip: 10_000,
+    maxReadLengthDifference: 20
+  };
 
   const sut = new AmpliconTyperRunner(exePath, binPath);
   let proc: any;
 
-  const commonArgs = ["--skip_update_check", "-m", "/model.pkl", "-o", "/output/report/html"];
+  const commonArgs = [
+    "--skip_update_check",
+    "-m",
+    "/model.pkl",
+    "-o",
+    "/output/report/html",
+    "--cpus",
+    "1",
+    "--max_soft_clip",
+    "10000",
+    "--max_read_len_diff",
+    "20"
+  ];
 
   beforeEach(() => {
     proc = Object.assign(new EventEmitter(), {

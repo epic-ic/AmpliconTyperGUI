@@ -179,6 +179,7 @@ test("can fill in run parameters form and run AmpliconTyper for FASTQ sample typ
 
   // See progress spinner
   await expect(await getRunProgressSpinner(win)).toBeVisible();
+
   await waitForRunToBeComplete(win);
 });
 
@@ -390,4 +391,62 @@ test("can set metadtata file values with non-default delimiter for FASTQ sample 
   await runButton.click();
   await expect(await getRunProgressSpinner(win)).toBeVisible();
   await waitForRunToBeComplete(win);
+});
+
+test("can open settings dialog, edit values, see validation error and update settings", async () => {
+  const win = await getWindow(electronApp);
+
+  // Open dialog
+  const settingsButton = await win.getByRole("button", { name: /More settings/ });
+  await settingsButton.click();
+
+  // See expected values
+  const cpusInput = await win.getByLabel(/CPUs/);
+  await expect(cpusInput).toHaveValue("1");
+  const maxSoftClipInput = await win.getByLabel(/Max soft clip/);
+  await expect(maxSoftClipInput).toHaveValue("10000");
+  const maxReadLengthDiffInput = await win.getByLabel(/Max read length difference/);
+  await expect(maxReadLengthDiffInput).toHaveValue("20");
+
+  // Set to invalid values and see errors
+  await cpusInput.fill("5");
+  await cpusInput.blur();
+  await expectErrorMessage(cpusInput, true, "Value must be between 1 and 4");
+  await maxSoftClipInput.fill("10000.9");
+  await maxSoftClipInput.blur();
+  await expectErrorMessage(maxSoftClipInput, true, "Value must be an integer");
+  await maxReadLengthDiffInput.fill("0");
+  await maxReadLengthDiffInput.blur();
+  await expectErrorMessage(maxReadLengthDiffInput, true, "Value must be at least 1");
+
+  // Attempt OK - dialog should remain open
+  const okButton = await win.getByRole("button", { name: /OK/ });
+  await okButton.click();
+  await win.waitForTimeout(500);
+  await expect(okButton).toBeVisible();
+
+  // Correct values and click OK to close
+  await cpusInput.fill("2");
+  await cpusInput.blur();
+  await expectErrorMessage(cpusInput, false);
+  await maxSoftClipInput.fill("12000");
+  await maxSoftClipInput.blur();
+  await expectErrorMessage(maxSoftClipInput, false);
+  await maxReadLengthDiffInput.fill("22");
+  await maxReadLengthDiffInput.blur();
+  await expectErrorMessage(maxReadLengthDiffInput, false);
+  await okButton.click();
+  await expect(okButton).not.toBeVisible();
+
+  // Reopen dialog - values should have been updated
+  await settingsButton.click();
+  await expect(cpusInput).toHaveValue("2");
+  await expect(maxSoftClipInput).toHaveValue("12000");
+  await expect(maxReadLengthDiffInput).toHaveValue("22");
+
+  // Cancel button should close dialog
+  const cancelButton = await win.getByRole("button", { name: /Cancel/ });
+  await cancelButton.click();
+  await win.waitForTimeout(500);
+  await expect(okButton).not.toBeVisible();
 });

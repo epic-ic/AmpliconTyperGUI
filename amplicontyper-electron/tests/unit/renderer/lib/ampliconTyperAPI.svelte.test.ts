@@ -4,6 +4,7 @@ import { AmpliconTyperAPI } from "../../../../src/renderer/src/lib/ampliconTyper
 describe("AmpliconTyperAPI", () => {
   let sut: AmpliconTyperAPI;
   const params = { fake: "param" } as any;
+  const settings = { fake: "setting" } as any;
   const versions = { ampliconTyperGUI: "0.1.0" };
   const textFileContent = "text\tfile\tcontent\n";
 
@@ -37,7 +38,7 @@ describe("AmpliconTyperAPI", () => {
   test("handles onEnd", async () => {
     const onEnd = windowAPI.onEnd.mock.calls[0][0];
     // set running flag to true
-    await sut.runAmpliconTyper(params);
+    await sut.runAmpliconTyper(params, settings);
     expect(sut.running).toBe(true);
 
     // onEnd adds message to log and resets running flag
@@ -63,20 +64,22 @@ describe("AmpliconTyperAPI", () => {
   test("runAmpliconTyper calls window api, clears log and sets running flag", async () => {
     // add something to log so we can check it gets cleared
     sut.log.push("test msg");
-    await sut.runAmpliconTyper(params);
-    expect(windowAPI.runAmpliconTyper).toHaveBeenCalledWith({ parameters: params, settings: {} });
+    await sut.runAmpliconTyper(params, settings);
+    expect(windowAPI.runAmpliconTyper).toHaveBeenCalledWith({ parameters: params, settings });
     expect(sut.log).toStrictEqual([]);
     expect(sut.running).toBe(true);
   });
 
   test("runAmpliconTyper throws error if already running", async () => {
-    await sut.runAmpliconTyper(params);
-    await expect(sut.runAmpliconTyper(params)).rejects.toThrow("AmpliconTyper is already running");
+    await sut.runAmpliconTyper(params, settings);
+    await expect(sut.runAmpliconTyper(params, settings)).rejects.toThrow(
+      "AmpliconTyper is already running"
+    );
   });
 
   test("clearRun resets all properties", async () => {
     // Get into an artificial situation where all properties are set
-    await sut.runAmpliconTyper(params);
+    await sut.runAmpliconTyper(params, settings);
     const onSuccess = windowAPI.onSuccess.mock.calls[0][0];
     onSuccess();
     const onError = windowAPI.onError.mock.calls[0][0];
