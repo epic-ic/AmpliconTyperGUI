@@ -1,4 +1,4 @@
-import { isWindows } from "./utils";
+import {isWindows, windowsPathToWsl} from "./utils";
 import { spawn } from "child_process";
 import path from "node:path";
 import { AmpliconTyperRunOptions } from "../shared/types";
