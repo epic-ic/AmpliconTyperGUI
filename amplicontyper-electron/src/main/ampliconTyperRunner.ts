@@ -5,6 +5,15 @@ import { AmpliconTyperRunOptions } from "../shared/types";
 
 const pathDelimiter = path.delimiter;
 
+const windowsPathToWsl = (windowsPath: string): string => {
+  // When running on Windows, convert native Windows path to WSL
+  // path so AmpliconTyper can use it.
+  // Extract drive letter to first match group
+  const match = /^([A-Za-z]):[\/](.)$/.exec(windowsPath);
+  if (!match) throw new Error(`Invalid Windows path: ${windowsPath}`);
+  return /mnt/${match[1].toLowerCase()}/${match[2].replace(/\\/g, '/')};
+}
+
 export class AmpliconTyperRunner {
   private readonly exePath: string;
   private readonly internalBinPath: string;
@@ -38,13 +47,14 @@ export class AmpliconTyperRunner {
         PATH: `${process.env.PATH}${pathDelimiter}${this.internalBinPath}`
       };
 
-      // TODO: remove this debug
-      outputStream.write(`Exe path is ${this.exePath}`)
-
       let proc;
       if (isWindows()) {
         // On Windows we need to run with WSL
-        proc = spawn("wsl.exe", [this.exePath, ...args], { env });
+        // TODO: remove this debug
+        // TODO: don't run every time!
+        const wslPath = windowsPathToWsl(this.exePath);
+        outputStream.write(`Wsl path is ${wslPath}`)
+        proc = spawn("wsl.exe", [wslPath, ...args], { env });
       } else {
         proc = spawn(this.exePath, args, { env });
       }
