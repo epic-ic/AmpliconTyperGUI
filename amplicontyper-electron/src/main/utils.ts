@@ -1,8 +1,8 @@
-import { platform } from "os";
+import os from "node:os";
 import { exec } from "child_process";
 import { promisify } from "util";
 
-export const isWindows = (): boolean => platform() === "win32";
+export const isWindows = (): boolean => os.platform() === "win32";
 
 const execAsync = promisify(exec);
 export const isWSLInstalled = async (): Promise<boolean> => {
@@ -25,6 +25,6 @@ export const windowsPathToWsl = (windowsPath: string): string => {
   const drive = match[1].toLowerCase();
   const remainder = match[2].replaceAll("\\", "/");
   return `/mnt/${drive}/${remainder}`;
-}
+};
 
-export const convertPath = (path: string): string => isWindows() ? windowsPathToWsl(path) : path;
+export const convertPath = (path: string): string => (isWindows() ? windowsPathToWsl(path) : path);
