@@ -26,3 +26,5 @@ export const windowsPathToWsl = (windowsPath: string): string => {
   const remainder = match[2].replaceAll("\\", "/");
   return `/mnt/${drive}/${remainder}`;
 }
+
+export const convertPath = (path: string): string => isWindows() ? windowsPathToWsl(path) : path;
